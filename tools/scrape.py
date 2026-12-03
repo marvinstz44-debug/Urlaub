@@ -119,11 +119,8 @@ def flights():
     by=collections.defaultdict(list)
     for r in uniq.values(): by[(r["o"],r["dst"])].append(r)
     routes={k:sorted(v,key=lambda r:r["p"])[:2] for k,v in by.items()}
-    bycity=collections.defaultdict(list)
-    for (o,d),v in routes.items(): bycity[d].append((v[0]["p"],o,v))
     out=[]
-    for d,L2 in bycity.items():
-        for _,o,v in sorted(L2)[:2]:
+    for (o,d),v in routes.items():
             for r in v:
                 aln=", ".join(AL.get(x.strip(),x.strip()) for x in r["al"].split(",") if x.strip()) or "Airline siehe Anbieter"
                 out.append(dict(y="flug",o=r["o"],dst=r["dst"],cab="economy",c=r["c"],s="fluege.de",h=f'{ON[r["o"]]} → {q(r["city"])}',z=f'{q(r["city"])}, {r["c"]}',a=f'{ON[r["o"]]} ({r["o"]})',t=f'{r["a"]}–{r["b"]}',d="Hin- und Rückflug, Economy",x=f'{aln} (über fluege.de)',p=r["p"],u=r["u"],v=V))
