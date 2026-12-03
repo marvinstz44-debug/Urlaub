@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urlaubs-Angebote</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Urlaub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#b8336a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+/* COLOUR: Rosé & Beere – romantisch-verspielt (Wunsch: pinkes Design mit Sternen, Monden, Schleifen)
+   VOICE: ruhig, aufgeräumt, schnell scanbar – der Preis entscheidet
+   IDEA: Reisebüro-Schaufenster: oben die Abteilung (Pauschal, Flug, Hotel), darunter die Preisliste
+   PICTURE: echte Fotos der Reiseziele, die Liste selbst ist das Bild
+   COLOUR and TYPE: Lagunen-Türkis als Hauptfarbe, weiß, Korallrot für Preise; Barlow Condensed + Barlow
+   LAYOUT: Kopf + feste Hauptnavigation, Ziel-Leiste, Filterleiste, Ergebnisse in drei wählbaren Ansichten */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbeef2,#22101a);--sea:light-dark(#b8336a,#f07aa5);--seaD:light-dark(#8e2350,#c95584);
+--card:light-dark(#fffafc,#301722);--ink:light-dark(#4a1d33,#fbe6ee);--mute:light-dark(#9a6479,#d2a3b6);
+--line:light-dark(#f3d3df,#4a2535);--coral:light-dark(#b8336a,#ff9cc0);--chip:light-dark(#fbe1ea,#3d1d2b);--gold:light-dark(#c9962f,#e9c46a);
+--warnbg:light-dark(#fff1d6,#3a2c10);--warn:light-dark(#8a5300,#ffc766);--sel:light-dark(#9c2a5a,#f7b6cd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+h1,h2,.price,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+/* Kopf */
+header{position:relative;overflow:hidden;color:#fff;padding:22px 0 18px;
+ background:radial-gradient(circle at 78% 30%,rgba(255,214,228,.55) 0 6%,transparent 22%),
+ repeating-conic-gradient(from 0deg at 78% 30%,#9c2a5a 0deg 14deg,#d9628f 14deg 26deg,#f3a9c3 26deg 34deg,#b8336a 34deg 48deg),
+ #b8336a}
+header::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(120,25,65,.82) 0%,rgba(150,35,85,.55) 55%,rgba(150,35,85,.15) 100%)}
+header::after{content:"✦  ☾  ✧   ✦    ✧  ☼   ✦   ♡  ✧    ✦  ☾   ✧  ✦";position:absolute;right:-10px;top:6px;left:35%;white-space:nowrap;overflow:hidden;color:#ffe3a3;font-size:15px;letter-spacing:6px;opacity:.9;text-shadow:0 0 6px rgba(255,220,150,.8);line-height:2.6;word-spacing:8px}
+header .wrap{position:relative;z-index:1}
+h1{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(32px,5.5vw,48px);line-height:1.05;margin:0;text-shadow:0 2px 10px rgba(90,10,45,.4)}
+h1 .bow{font-style:normal;font-size:.8em;margin-left:.15em}
+.status{margin-top:8px;font-size:14px;opacity:.95}
+.status.old{display:inline-block;background:var(--warnbg);color:var(--warn);font-weight:600;border-radius:8px;padding:6px 10px;opacity:1}
+/* Hauptnavigation */
+.mainnav{position:sticky;top:0;z-index:20;background:var(--card);box-shadow:0 1px 0 var(--line),0 6px 16px -14px rgba(0,0,0,.4)}
+.mainnav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.mainnav button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:10px 4px 9px;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;min-height:60px}
+.mainnav button svg{width:24px;height:24px}
+.mainnav button b{font-size:15px;font-weight:600;line-height:1.15;text-align:center}
+@media(max-width:480px){.mainnav button b{font-size:13px}.mainnav button small{font-size:11px}}
+.mainnav button small{font-size:12px}
+.mainnav button[aria-selected=true]{color:var(--sea);border-bottom-color:var(--sea)}
+/* Ziel-Leiste */
+.dest{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px}
+.dest button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;min-height:40px;padding:0 16px;cursor:pointer;font-weight:500}
+.dest button small{color:var(--mute);margin-left:5px}
+.dest button[aria-pressed=true]{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+.dest button[aria-pressed=true] small{color:inherit;opacity:.75}
+/* Filter */
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
+.fbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.fbtn .dot{background:var(--coral);color:#fff;border-radius:10px;font-size:12px;padding:0 7px;line-height:20px}
+.fpanel{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 0 var(--line);margin-bottom:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px 16px}
+.fgrid label,.flabel{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:500}
+.fgrid input,.fgrid select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px}
+.fgrid input[type=range]{border:0;padding:0;background:none;accent-color:var(--sea)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--bg);min-height:42px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.dates[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{border:1px solid var(--sea);background:var(--sea);color:#fff;border-radius:18px;min-height:36px;padding:0 12px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=false]{background:none;color:var(--mute);border-color:var(--line);text-decoration:line-through}
+.mini{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:34px;padding:0 10px;cursor:pointer;font-size:14px;margin-right:6px}
+.fnote{font-size:13px;color:var(--mute);margin:10px 0 0}
+/* Ergebnisleiste */
+.rbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 12px}
+.count{color:var(--mute);font-size:15px}
+li.gh,tr.gh td{list-style:none;grid-column:1/-1;font-weight:700;font-size:15px;color:var(--sea);padding:14px 4px 4px;border:0;background:none}
+.chk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--sea)}.chk small{color:var(--mute)}
+.grpi{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--ink);background:var(--chip);border-radius:10px;padding:6px 9px}.grpi b{color:var(--sea);font-weight:600}
+.sortsel{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:0 10px;margin-left:auto}
+.views{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.views button{border:0;background:none;border-radius:7px;min-height:36px;padding:0 12px;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
+.views button[aria-pressed=true]{background:var(--sea);color:#fff}
+.empty{padding:30px;text-align:center;background:var(--card);border-radius:14px;color:var(--mute)}
+.na{color:var(--mute);font-style:italic}
+.stale{color:var(--warn);font-weight:600}
+.price{color:var(--coral);white-space:nowrap;line-height:1}
+.nowrap{white-space:nowrap}
+
+/* DESIGN 1: Liste */
+.v1{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.v1 li+li{border-top:1px solid var(--line)}
+.v1 a.row{display:grid;grid-template-columns:auto 92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;text-decoration:none}
+.v1 a.row:hover{background:var(--chip)}
+.v1 .rk{font:700 18px "Barlow Condensed",sans-serif;color:var(--mute);width:26px;text-align:right}
+.v1 .th{width:92px;height:68px;border-radius:10px;overflow:hidden;background:var(--chip);position:relative}
+.v1 .th img,.v1 .th svg{width:100%;height:100%;object-fit:cover;display:block}
+.v1 .tt{font-weight:600;font-size:17px;line-height:1.25}
+.v1 .pl{color:var(--mute);font-size:14px}
+.v1 .meta{font-size:14px;margin-top:3px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.v1 .meta span{white-space:nowrap}.v1 .meta span.wr{white-space:normal}
+.v1 .pr{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.v1 .price{font-size:28px}
+.v1 .pp{font-size:13px;color:var(--mute);white-space:nowrap}
+.v1 .go{font-size:13px;font-weight:600;color:var(--sea);white-space:nowrap}
+.v1 li.top{background:light-dark(#fde4ee,#3d1a2b)}
+.badge{display:inline-block;background:var(--coral);color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+@media(max-width:600px){.v1 a.row{grid-template-columns:72px minmax(0,1fr);grid-template-areas:"th tx" "pr pr";gap:8px 12px}
+ .v1 .rk{display:none}.v1 .th{grid-area:th;width:72px;height:72px}.v1 .tx{grid-area:tx}
+ .v1 .pr{grid-area:pr;display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;text-align:left;border-top:1px dashed var(--line);padding-top:8px}}
+
+/* DESIGN 2: Kacheln */
+.v2{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,240px),1fr));gap:12px}
+.v2 a.tile{display:flex;flex-direction:column;height:100%;background:var(--card);border-radius:14px;overflow:hidden;text-decoration:none;box-shadow:0 1px 0 var(--line),0 8px 20px -16px rgba(60,30,10,.35)}
+.v2 .ph{position:relative;aspect-ratio:4/3;background:var(--chip)}
+.v2 .ph img,.v2 .ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.v2 .rk{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font:700 15px "Barlow Condensed",sans-serif;border-radius:6px;padding:2px 7px}
+.v2 .pb{position:absolute;left:8px;bottom:8px;background:var(--card);border-radius:10px;padding:5px 9px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.v2 .pb .price{font-size:24px}
+.v2 .pb small{display:block;font-size:11px;color:var(--mute)}
+.v2 .tb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.v2 .tt{font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v2 .pl{color:var(--mute);font-size:13px}
+.v2 .meta{font-size:13px;margin-top:auto;padding-top:6px;color:var(--ink)}
+.v2 li.top a.tile{box-shadow:0 0 0 2px var(--coral)}
+@media(min-width:900px){.v2{grid-template-columns:repeat(4,minmax(0,1fr))}.v2 .tt{font-size:16px}}
+
+/* DESIGN 3: Preistabelle */
+.v3wrap{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.v3{width:100%;border-collapse:collapse;font-size:15px}
+.v3 th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:10px 12px;border-bottom:2px solid var(--line);background:var(--bg)}
+.v3 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.v3 tr:nth-child(even) td{background:light-dark(#fff5f9,#2a1420)}
+.v3 .rk{font:700 17px "Barlow Condensed",sans-serif;color:var(--mute);width:34px}
+.v3 .tt{font-weight:600}
+.v3 .pl{color:var(--mute);font-size:13px}
+.v3 .num{text-align:right}
+.v3 .price{font-size:22px}
+.v3 a.lnk{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:8px;background:var(--sea);color:#fff;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.v3 tr.top td{background:light-dark(#fde4ee,#3d1a2b)}
+@media(max-width:760px){.v3 thead{display:none}.v3,.v3 tbody{display:block}
+ .v3 tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"rk tt pr" "rk me pr" "rk me ln";gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+ .v3 td{display:block;padding:0;border:0;background:none!important}
+ .v3 .rk{grid-area:rk}.v3 .c-tt{grid-area:tt}.v3 .c-pr{grid-area:pr;text-align:right}.v3 .c-ln{grid-area:ln;text-align:right}
+ .v3 .c-me{grid-area:me;font-size:13px;color:var(--mute)}
+ .v3 .c-t,.v3 .c-d,.v3 .c-b,.v3 .c-pp{display:none}
+ .v3 tr.top{background:light-dark(#fde4ee,#3d1a2b)}}
+@media(min-width:761px){.v3 .c-me{display:none}}
+
+.note{font-size:14px;color:var(--mute);margin:16px 0 0}
+.alt{background:var(--card);margin-top:28px;padding:28px 0}
+h2{font-size:clamp(24px,3.5vw,32px);line-height:1.1;margin:0 0 6px}
+.grp{margin-top:18px}.grp h3{font:700 19px "Barlow Condensed",sans-serif;margin:0 0 8px}
+.portals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.pt{display:block;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.pt b{display:block}.pt i{font-style:normal;font-size:13px;color:var(--sea);font-weight:600}
+footer{font-size:13px;color:var(--mute);padding:20px 0 40px}
+
+/* Rosé-Design */
+body{background:radial-gradient(circle,light-dark(rgba(184,51,106,.10),rgba(240,122,165,.08)) 1.2px,transparent 1.6px) 0 0/22px 22px,var(--bg)}
+.mainnav{border-bottom:2px dotted light-dark(#f0b8cb,#6b3349)}
+.dest button,.chip,.views,.sortsel,.fbtn,.fpanel{border-radius:999px}
+.fpanel{border-radius:22px}
+.v1 li,.tile,.v3wrap{border-radius:20px!important;box-shadow:0 6px 18px -12px light-dark(rgba(184,51,106,.55),rgba(0,0,0,.6))}
+.v1 li.top,.v2 li.top .tile{outline:2px solid light-dark(#f0a8c2,#c95584);outline-offset:-2px}
+.badge{background:linear-gradient(135deg,#d9628f,#b8336a)!important;color:#fff!important;border-radius:999px!important}
+.price{color:var(--coral)}
+.go,.lnk{color:var(--sea)}
+h2{font-family:"Playfair Display",Georgia,serif;font-style:italic}
+footer,.alt{border-top:2px dotted light-dark(#f0b8cb,#6b3349)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc6f2"/><stop offset="1" stop-color="#c9f0ff"/></linearGradient>
+<linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14a6b5"/><stop offset="1" stop-color="#0b7d8c"/></linearGradient>
+<linearGradient id="skyWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset="1" stop-color="#ffd99a"/></linearGradient>
+<linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f6b"/><stop offset="1" stop-color="#e9837a"/></linearGradient>
+<linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1838"/><stop offset="1" stop-color="#25407a"/></linearGradient>
+<linearGradient id="lagoon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fe0d0"/><stop offset="1" stop-color="#0aa1b5"/></linearGradient>
+<linearGradient id="aur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5affb0" stop-opacity="0"/><stop offset=".5" stop-color="#5affb0" stop-opacity=".8"/><stop offset="1" stop-color="#7f9bff" stop-opacity="0"/></linearGradient>
+<g id="palm"><path d="M0 0 C3 -20 2 -40 8 -58" stroke="#5a3b1e" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#1f8a4c"><path d="M8 -58 C-10 -66 -24 -60 -30 -50 C-16 -56 -4 -55 8 -58Z"/><path d="M8 -58 C26 -68 40 -62 46 -50 C32 -57 20 -56 8 -58Z"/><path d="M8 -58 C2 -76 -10 -82 -20 -82 C-8 -74 0 -66 8 -58Z"/><path d="M8 -58 C16 -76 28 -82 38 -80 C26 -74 16 -66 8 -58Z"/></g></g>
+<g id="umb"><path d="M0 0 V-30" stroke="#fff" stroke-width="2"/><path d="M-22 -28 Q0 -46 22 -28Z" fill="#ff5a4e"/><path d="M-22 -28 Q-11 -34 -7 -28 Q0 -34 7 -28 Q11 -34 22 -28" fill="#fff" opacity=".9"/></g>
+</defs></svg>
+<header>
+ <div class="wrap">
+  <h1>Urlaubs-Angebote <span class="bow" aria-hidden="true">🎀</span></h1>
+  <div class="status" id="status" role="status"></div>
+ </div>
+</header>
+
+<nav class="mainnav" aria-label="Hauptkategorien">
+ <div class="wrap" role="tablist" id="types">
+  <button role="tab" data-y="pauschal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg><b>Pauschalreisen</b><small></small></button>
+  <button role="tab" data-y="wochenende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M13 14h4v4h-4z" fill="currentColor"/></svg><b>Kurztrips</b><small></small></button>
+  <button role="tab" data-y="flug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 16l20-6-2-3-7 2-5-6H6l3 7-4 1-2-2H1z"/><path d="M2 21h20"/></svg><b>Nur Flug</b><small></small></button>
+  <button role="tab" data-y="hotel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 19V6M3 14h18v5M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="10.5" r="2"/></svg><b>Nur Hotel</b><small></small></button>
+ </div>
+</nav>
+
+<main class="wrap">
+ <div class="dest" id="dest" aria-label="Reiseziel">
+  <button data-t="all">Alle Ziele<small></small></button>
+  <button data-t="jk">Japan / Südkorea<small></small></button>
+  <button data-t="sc">Schottland<small></small></button>
+  <button data-t="en">England<small></small></button>
+ </div>
+
+ <div class="fbar">
+  <button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filter <span class="dot" id="fcount" hidden></span></button>
+  <span class="count" id="fsum"></span>
+ </div>
+ <div class="fpanel" id="fpanel" hidden>
+  <div class="fgrid">
+   <div><label for="pers">Personen</label><select id="pers"><option value="1">1 Person</option><option value="2" selected>2 Personen</option><option value="3">3 Personen</option><option value="4">4 Personen</option><option value="5">5 Personen</option><option value="6">6 Personen</option></select></div>
+   <div><label for="dur">Reisedauer</label><select id="dur"><option value="">Egal</option><option value="1-3">1–3 Tage (Kurztrip)</option><option value="4-7">4–7 Tage</option><option value="8-10">8–10 Tage</option><option value="11-14">11–14 Tage</option><option value="15-99">15 Tage und mehr</option></select></div>
+   <div><span class="flabel">Reisedatum</span>
+    <div class="seg" id="dmode"><button data-m="any" aria-pressed="true">Egal</button><button data-m="exact" aria-pressed="false">Genaues Datum</button></div>
+    <div class="dates" id="dates" hidden>
+     <div><label for="dfrom">Hinreise ab</label><input type="date" id="dfrom"></div>
+     <div><label for="dto">Rückreise bis</label><input type="date" id="dto"></div>
+     <div style="grid-column:1/-1"><label for="buf">Puffer</label><select id="buf"><option value="0">Genau diese Tage</option><option value="1">± 1 Tag</option><option value="2">± 2 Tage</option><option value="3" selected>± 3 Tage</option><option value="5">± 5 Tage</option><option value="7">± 7 Tage</option></select></div>
+    </div>
+   </div>
+   <div><label for="max">Max. Gesamtpreis: <b id="maxv"></b></label><input type="range" id="max" min="100" max="7000" step="50" value="7000"></div>
+   <div style="grid-column:1/-1"><label class="chk"><input type="checkbox" id="weo"> <b>Nur Termine übers Wochenende</b> <small>(Reise geht über Samstag oder Sonntag)</small></label></div>
+   <div style="grid-column:1/-1"><label class="chk"><input type="checkbox" id="near" checked> <b>Nur Abflug in meiner Nähe</b> <small>(Frankfurt, Frankfurt-Hahn, Luxemburg, Saarbrücken, Köln/Bonn, Düsseldorf, Karlsruhe/Baden-Baden)</small></label></div>
+   <div><label for="q">Suche</label><input type="search" id="q" placeholder="Ort, Hotel, Airline …" autocomplete="off"></div>
+  </div>
+  <div style="margin-top:14px"><span class="flabel">Länder</span>
+   <button class="mini" id="lall">Alle an</button><button class="mini" id="lnone">Alle aus</button>
+   <div class="chips" id="chips"></div>
+  </div>
+  <p class="fnote" id="fnote"></p>
+ </div>
+
+ <div class="rbar">
+  <span class="count" id="count"></span>
+  <select id="sort" class="sortsel" aria-label="Sortieren"><option value="p">Sortieren: Preis</option><option value="city">Sortieren: Stadt A–Z</option><option value="land">Sortieren: Land A–Z</option></select>
+  <div class="views" role="group" aria-label="Design">
+   <button data-v="1">Liste</button><button data-v="2">Kacheln</button><button data-v="3">Preistabelle</button>
+  </div>
+ </div>
+ <div id="out"></div>
+ <p class="note">Preise sind die günstigsten „ab“-Preise der Portale, pro Person bei 2 Reisenden. Den Gesamtpreis rechnet die Seite mit der gewählten Personenzahl hoch – für 1 Person (Einzelzimmer) oder 3 und mehr Personen kann der echte Preis abweichen. Flüge sind immer Hin- und Rückflug. Ein Tipp auf einen Flug öffnet die fertige Flugsuche bei Kayak mit Strecke, Datum und Personenzahl, günstigste Flüge zuerst. Hast du ein genaues Datum gesetzt, wird dein Datum verwendet. Fotos zeigen das Reiseziel (Pexels, frei nutzbar), nicht das Hotel. Ein Tipp öffnet das Angebot direkt beim Portal.</p>
+</main>
+
+<section class="alt">
+ <div class="wrap">
+  <h2>Seriöse Portale zum Selbstsuchen</h2>
+  <div id="pg"></div>
+ </div>
+</section>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+{
+/*DEALS_START*/
+const STAND = "03.12.2026";
+const DEALS = [
+{c:"Frankreich",s:"Urlaubspiraten",h:"Zentrale Unterkunft (Name auf Portal)",z:"Paris, Frankreich",d:"3 Tage / 2 Nächte",b:"",x:"inkl. Flüge",p:199,u:"https://www.urlaubspiraten.de/pauschalreisen/paris-paket-im-winter-mit-fluegen",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Dream World Palace",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:302,k:"219298/643",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Calimera Serra Palace",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:359,k:"42949/643",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Side Crown Palace",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:372,k:"92971/643",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubspiraten",h:"Higuerón Hotel (5★)",z:"Costa del Sol (Málaga), Spanien",d:"Kurztrip",b:"FR",x:"inkl. Flüge",p:372,u:"https://www.urlaubspiraten.de/pauschalreisen/higueron-hotel-malaga",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Dream Water World",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:390,k:"216536/643",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Dream Fun World",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:394,k:"276199/643",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubspiraten",h:"4★ Hotel (Name auf Portal)",z:"Teneriffa, Spanien",d:"1 Woche",b:"HP",x:"inkl. Flüge, Last Minute",p:401,u:"https://www.urlaubspiraten.de/pauschalreisen/teneriffa-4-sterne-halbpension-package",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"VONRESORT Golden Beach",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI+",x:"Doppelzimmer, Transfer",p:431,k:"1724/643",v:"03.12.2026"},
+{c:"Spanien",s:"TUI",h:"Grupotel Gran Vista and Spa",z:"Mallorca, Spanien",d:"8 Tage / 7 Nächte",b:"FR",x:"Doppelzimmer",p:437,u:"https://www.tui.com/pauschalreisen/suchen/angebote/Grupotel-Gran-Vista-and-Spa/674842/list/?adults=2&duration=7-&startDate=2026-12-04&endDate=2027-08-04",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"The Grand Resort",z:"Hurghada, Ägypten",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:459,k:"16314/350",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Hane Family Resort",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:464,k:"41826/643",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Hipotels Flamenco",z:"Mallorca, Spanien",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:467,k:"1155/35",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Yalihan Aspendos",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI+",x:"Doppelzimmer, Transfer",p:469,k:"1547/643",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Aydinbey King's Palace & Spa",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI+",x:"Doppelzimmer, Transfer",p:486,k:"68564/643",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"The Makadi Palace",z:"Hurghada, Ägypten",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:487,k:"46253/350",v:"03.12.2026"},
+{c:"Türkei",s:"TUI",h:"Seaden Sea Planet Resort & SPA",z:"Türkische Riviera, Türkei",d:"8 Tage / 7 Nächte",b:"AI",x:"Doppelzimmer",p:488,u:"https://www.tui.com/pauschalreisen/suchen/angebote/Seaden-Sea-Planet-Resort-&-SPA/284863/list/?adults=2&duration=7-&startDate=2026-12-04&endDate=2027-08-04",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"Pickalbatros Jungle Aqua Park",z:"Hurghada, Ägypten",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:497,k:"69995/350",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Diamond De Luxe Hotel & Spa",z:"Side & Alanya, Türkei",d:"7 Tage",b:"AI+",x:"Doppelzimmer, Transfer",p:504,k:"217255/643",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"Siva Grand Beach",z:"Hurghada, Ägypten",d:"8 Tage",b:"AI",x:"Bungalow, Transfer",p:506,k:"20303/350",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"Steigenberger Aqua Magic",z:"Hurghada, Ägypten",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:518,k:"20584/350",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Iberostar Waves Cristina",z:"Mallorca, Spanien",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:528,k:"2343/35",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Jacaranda Luxury",z:"Side & Alanya, Türkei",d:"7 Tage",b:"AI+",x:"Doppelzimmer, Transfer",p:535,k:"239806/643",v:"03.12.2026"},
+{c:"Türkei",s:"TUI",h:"Trendy Lara",z:"Türkische Riviera, Türkei",d:"8 Tage / 7 Nächte",b:"AP",x:"Doppelzimmer",p:539,u:"https://www.tui.com/pauschalreisen/suchen/angebote/Trendy-Lara/432924/list/?adults=2&duration=7-&startDate=2026-12-04&endDate=2027-08-04",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"allsun App.-Hotel Esquinzo Beach",z:"Fuerteventura, Spanien",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:545,k:"16281/832",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Miracle Resort Hotel",z:"Antalya & Belek, Türkei",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:545,k:"47085/434",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Zafiro Cala Mesquida",z:"Mallorca, Spanien",d:"8 Tage",b:"HP+",x:"Suite, Transfer",p:555,k:"2387/35",v:"03.12.2026"},
+{c:"Türkei",s:"TUI",h:"TUI MAGIC LIFE Jacaranda",z:"Türkische Riviera, Türkei",d:"8 Tage / 7 Nächte",b:"AI",x:"Doppelzimmer",p:558,u:"https://www.tui.com/pauschalreisen/suchen/angebote/TUI-MAGIC-LIFE-Jacaranda/365325/list/?adults=2&duration=7-&startDate=2026-12-04&endDate=2027-08-04",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Meliá Costa Atlantis Tenerife",z:"Teneriffa, Spanien",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:580,k:"3637/56",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"SRNTY Sea Reef",z:"Hurghada, Ägypten",d:"8 Tage",b:"AI+",x:"Doppelzimmer, Transfer",p:581,k:"55361/350",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Hipotels Mediterráneo Club",z:"Mallorca, Spanien",d:"8 Tage",b:"HP",x:"Studio, Transfer",p:587,k:"16142/35",v:"03.12.2026"},
+{c:"Portugal",s:"Urlaubsguru",h:"Alto Lido",z:"Madeira, Portugal",d:"8 Tage",b:"FR",x:"Appartement, Zug zum Flug",p:598,k:"16476/639",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"Cleopatra Luxury Resort Makadi Bay",z:"Hurghada, Ägypten",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:630,k:"63921/350",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"Horizon Beach Resort",z:"Kos, Griechenland",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer, Zug zum Flug",p:633,k:"34866/7",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Sotavento Beach Club",z:"Fuerteventura, Spanien",d:"7 Tage",b:"HP",x:"Appartement, Transfer, Zug zum Flug",p:635,k:"3148/832",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Adalya Elite Lara",z:"Antalya & Belek, Türkei",d:"8 Tage",b:"AI+",x:"Doppelzimmer, Transfer",p:643,k:"160605/434",v:"03.12.2026"},
+{c:"Spanien",s:"TUI",h:"TUI BLUE Grupotel Mallorca Mar",z:"Mallorca, Spanien",d:"8 Tage / 7 Nächte",b:"AI",x:"Studio",p:649,u:"https://www.tui.com/pauschalreisen/suchen/angebote/TUI-BLUE-Grupotel-Mallorca-Mar/12216/list/?adults=2&duration=7-&startDate=2026-12-04&endDate=2027-08-04",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"Aphrodite Beach Club",z:"Kreta, Griechenland",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:656,k:"7236/616",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Landmar Costa Los Gigantes Family Resort",z:"Teneriffa, Spanien",d:"8 Tage",b:"HP",x:"Suite, Transfer",p:663,k:"62103/56",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"KING MINOS RETREAT Resort & Spa",z:"Kreta, Griechenland",d:"7 Tage",b:"HP",x:"Doppelzimmer, Transfer, Zug zum Flug",p:679,k:"7864/616",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"Desert Rose",z:"Hurghada, Ägypten",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:683,k:"26469/350",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Iberostar Waves Club Cala Barca",z:"Mallorca, Spanien",d:"8 Tage",b:"AI",x:"Familienzimmer, Transfer",p:685,k:"2380/35",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Blue Waters Club",z:"Side & Alanya, Türkei",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:692,k:"7678/643",v:"03.12.2026"},
+{c:"Griechenland",s:"TUI",h:"Gennadi Grand Resort",z:"Rhodos, Griechenland",d:"8 Tage / 7 Nächte",b:"FR",x:"Doppelzimmer",p:706,u:"https://www.tui.com/pauschalreisen/suchen/angebote/Gennadi-Grand-Resort/682488/list/?adults=2&duration=7-&startDate=2026-12-04&endDate=2027-08-04",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"allsun Hotel Pil·larí Playa",z:"Mallorca, Spanien",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:711,k:"2322/35",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"allsun Hotel Eden Playa",z:"Mallorca, Spanien",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:713,k:"7268/35",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"Sandy Beach Hotel",z:"Kos, Griechenland",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:713,k:"1413/7",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"allsun Hotel Bella Paguera",z:"Mallorca, Spanien",d:"8 Tage",b:"AI",x:"Familienzimmer, Transfer",p:721,k:"518/35",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"White Dreams Resort",z:"Rhodos, Griechenland",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer, Zug zum Flug",p:728,k:"203734/655",v:"03.12.2026"},
+{c:"Türkei",s:"Urlaubsguru",h:"Club Marvy",z:"Kusadasi & Didyma, Türkei",d:"7 Tage",b:"AI+",x:"Doppelzimmer, Transfer",p:730,k:"11443/651",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"Esperos Village Blue & Spa (Adults Only)",z:"Rhodos, Griechenland",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer, Zug zum Flug",p:735,k:"7084/655",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"allsun Hotel Calypso Beach",z:"Rhodos, Griechenland",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:746,k:"9521/655",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Aubamar Palma Resort",z:"Mallorca, Spanien",d:"8 Tage",b:"FR",x:"Suite",p:751,k:"216031/35",v:"03.12.2026"},
+{c:"Spanien",s:"TUI",h:"Riu Bravo",z:"Mallorca, Spanien",d:"8 Tage / 7 Nächte",b:"AI",x:"Doppelzimmer",p:756,u:"https://www.tui.com/pauschalreisen/suchen/angebote/Riu-Bravo/20410/list/?adults=2&duration=7-&startDate=2026-12-04&endDate=2027-08-04",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"JAZ Aquaviva",z:"Hurghada, Ägypten",d:"10 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:758,k:"148541/350",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"Caravia Beach Hotel & Bungalows",z:"Kos, Griechenland",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer, Zug zum Flug",p:771,k:"1355/7",v:"03.12.2026"},
+{c:"Portugal",s:"Urlaubsguru",h:"Hotel Baía Azul",z:"Madeira, Portugal",d:"8 Tage",b:"FR",x:"Familienzimmer, Zug zum Flug",p:772,k:"3731/639",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"allsun Hotel Eden Alcúdia",z:"Mallorca, Spanien",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:776,k:"2588/35",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Playa Esperanza Resort",z:"Mallorca, Spanien",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:785,k:"107006/35",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"allsun Hotel Carolina Mare",z:"Kreta, Griechenland",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:786,k:"7668/616",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"Astir Odysseus Resort & Spa",z:"Kos, Griechenland",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:792,k:"71007/7",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"JAZ Elite Asteria",z:"Hurghada, Ägypten",d:"8 Tage",b:"AI",x:"Familienzimmer, Transfer",p:812,k:"276201/350",v:"03.12.2026"},
+{c:"VAE",s:"Urlaubsguru",h:"Canal Central Hotel – Business Bay",z:"Dubai, VAE",d:"8 Tage",b:"FR",x:"Doppelzimmer, Transfer",p:818,k:"203106/353",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Hotel Riu Buenavista",z:"Teneriffa, Spanien",d:"8 Tage",b:"AI",x:"Familienzimmer, Transfer, Zug zum Flug",p:870,k:"68046/56",v:"03.12.2026"},
+{c:"VAE",s:"Urlaubsguru",h:"Towers Rotana",z:"Dubai, VAE",d:"8 Tage",b:"FR",x:"Doppelzimmer, Transfer",p:889,k:"29245/353",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"Costa Lindia Beach",z:"Rhodos, Griechenland",d:"8 Tage",b:"AI+",x:"Doppelzimmer, Transfer, Zug zum Flug",p:895,k:"56286/655",v:"03.12.2026"},
+{c:"VAE",s:"Urlaubsguru",h:"voco Dubai",z:"Dubai, VAE",d:"8 Tage",b:"FR",x:"Transfer",p:896,k:"89353/353",v:"03.12.2026"},
+{c:"Spanien",s:"Lidl Reisen",h:"Hilton Mallorca Galatzo (5★)",z:"Costa de la Calma, Mallorca",a:"",t:"25.10.–01.11.2027",d:"8 Tage / 7 Nächte",b:"FR",x:"Doppelzimmer, inkl. Flug",p:899,u:"https://www.lidl-reisen.de/product/PA-4039872-PR/details?pId=PA-4039872-PR",v:"03.12.2026"},
+{c:"VAE",s:"Urlaubsguru",h:"NH Collection Dubai The Palm",z:"Dubai, VAE",d:"8 Tage",b:"FR",x:"Transfer",p:928,k:"229446/353",v:"03.12.2026"},
+{c:"Griechenland",s:"TUI",h:"Blue Lagoon Village",z:"Kos, Griechenland",d:"8 Tage / 7 Nächte",b:"AI",x:"Doppelzimmer",p:932,u:"https://www.tui.com/pauschalreisen/suchen/angebote/Blue-Lagoon-Village/75740/list/?adults=2&duration=7-&startDate=2026-12-04&endDate=2027-08-04",v:"03.12.2026"},
+{c:"Ägypten",s:"Urlaubsguru",h:"ananea Hurghada",z:"Hurghada, Ägypten",d:"10 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:968,k:"9223/350",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"The Ibiza Twiins",z:"Ibiza, Spanien",d:"8 Tage",b:"FR",x:"Einzelzimmer lt. Portal, Transfer",p:970,k:"4032/32",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"ÓROS Luxury Beach Resort",z:"Kreta, Griechenland",d:"7 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:1016,k:"296256/616",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Lopesan Costa Meloneras Resort & Spa",z:"Gran Canaria, Spanien",d:"7 Tage",b:"HP",x:"Doppelzimmer, Transfer, Zug zum Flug",p:1039,k:"22038/345",v:"03.12.2026"},
+{c:"Kap Verde",s:"Urlaubsguru",h:"Occidental Boa Vista Beach",z:"Boavista, Kap Verde",d:"8 Tage",b:"AI",x:"Suite, Transfer",p:1070,k:"49959/280",v:"03.12.2026"},
+{c:"Griechenland",s:"TUI",h:"TUI MAGIC LIFE Candia Maris",z:"Kreta, Griechenland",d:"8 Tage / 7 Nächte",b:"AI",x:"Doppelzimmer",p:1091,u:"https://www.tui.com/pauschalreisen/suchen/angebote/TUI-MAGIC-LIFE-Candia-Maris/780/list/?adults=2&duration=7-&startDate=2026-12-04&endDate=2027-08-04",v:"03.12.2026"},
+{c:"Griechenland",s:"Urlaubsguru",h:"Casa Cook Rhodes",z:"Rhodos, Griechenland",d:"8 Tage",b:"HP",x:"Transfer, Zug zum Flug",p:1136,k:"150034/655",v:"03.12.2026"},
+{c:"Italien",s:"Urlaubsguru",h:"Mangia's Santa Teresa Sardinia",z:"Sardinien, Italien",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:1164,k:"62865/78",v:"03.12.2026"},
+{c:"VAE",s:"Urlaubsguru",h:"Hotel Riu Dubai",z:"Dubai, VAE",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:1183,k:"218746/353",v:"03.12.2026"},
+{c:"Kap Verde",s:"Urlaubsguru",h:"Hotel Riu Cabo Verde",z:"Sal, Kap Verde",d:"8 Tage",b:"AI",x:"Doppelzimmer, Transfer, Zug zum Flug",p:1231,k:"49787/585",v:"03.12.2026"},
+{c:"Italien",s:"Urlaubsguru",h:"Mangia's Sardinia Resort",z:"Sardinien, Italien",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:1274,k:"62826/78",v:"03.12.2026"},
+{c:"Thailand",s:"Urlaubsguru",h:"Sunprime Kamala Beach",z:"Phuket, Thailand",d:"8 Tage",b:"FR",x:"Doppelzimmer, Transfer",p:1321,k:"20508/322",v:"03.12.2026"},
+{c:"Indonesien",s:"Urlaubspiraten",h:"Mehrere Hotels (Rundreise)",z:"Singapur & Bali",d:"11–18 Tage",b:"FR",x:"Flüge, Transfers, Ausflug",p:1349,u:"https://www.urlaubspiraten.de/pauschalreisen/asiens-highlights-singapur-und-bali-entdecken",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Sentido Garbi Ibiza Resort & Spa",z:"Ibiza, Spanien",d:"8 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:1452,k:"2879/32",v:"03.12.2026"},
+{c:"Thailand",s:"Urlaubsguru",h:"La Flora Khao Lak",z:"Khao Lak, Thailand",d:"8 Tage",b:"FR",x:"Doppelzimmer, Transfer",p:1465,k:"45826/846",v:"03.12.2026"},
+{c:"Dominikanische Republik",s:"Urlaubsguru",h:"Grand Palladium Punta Cana Resort & Spa",z:"Punta Cana, Dom. Republik",d:"10 Tage",b:"AI",x:"Doppelzimmer, Transfer, Zug zum Flug",p:1513,k:"18810/367",v:"03.12.2026"},
+{c:"Dominikanische Republik",s:"Urlaubsguru",h:"Dreams Flora Resort & Spa",z:"Punta Cana, Dom. Republik",d:"10 Tage",b:"AI",x:"Doppelzimmer, Transfer",p:1572,k:"16417/367",v:"03.12.2026"},
+{c:"Indonesien",s:"Urlaubsguru",h:"Candi Beach Resort & Spa",z:"Bali, Indonesien",d:"14 Tage",b:"HP",x:"Doppelzimmer, Transfer, Zug zum Flug",p:1700,k:"5306/311",v:"03.12.2026"},
+{c:"Dominikanische Republik",s:"Urlaubsguru",h:"Viva Dominicus Beach",z:"Punta Cana, Dom. Republik",d:"10 Tage",b:"AI",x:"Doppelzimmer, Transfer, Zug zum Flug",p:1769,k:"10338/367",v:"03.12.2026"},
+{c:"Indonesien",s:"Urlaubsguru",h:"The Anvaya Beach Resort Bali",z:"Bali, Indonesien",d:"14 Tage",b:"HP",x:"Doppelzimmer, Transfer, Zug zum Flug",p:1781,k:"186202/311",v:"03.12.2026"},
+{c:"Mexiko",s:"Urlaubsguru",h:"Viva Azteca by Wyndham",z:"Cancún/Yucatán, Mexiko",d:"14 Tage",b:"AI",x:"Doppelzimmer",p:1805,k:"16852/282",v:"03.12.2026"},
+{c:"Indonesien",s:"Urlaubsguru",h:"Bali Tropic Resort & Spa",z:"Bali, Indonesien",d:"14 Tage",b:"HP",x:"Doppelzimmer",p:1860,k:"5303/311",v:"03.12.2026"},
+{c:"Mexiko",s:"Urlaubsguru",h:"Iberostar Waves Paraíso del Mar",z:"Cancún/Yucatán, Mexiko",d:"14 Tage",b:"AI",x:"Doppelzimmer",p:1916,k:"92234/282",v:"03.12.2026"},
+{c:"Tansania",s:"Urlaubsguru",h:"JAZ Elite Aurora",z:"Sansibar, Tansania",d:"10 Tage",b:"AI",x:"Transfer",p:1919,k:"293108/454",v:"03.12.2026"},
+{c:"Spanien",s:"Urlaubsguru",h:"Ikos Porto Petro",z:"Mallorca, Spanien",d:"8 Tage",b:"AI+",x:"Familienzimmer",p:1964,k:"46737/35",v:"03.12.2026"},
+{c:"Mexiko",s:"Urlaubsguru",h:"Akumal Bay Beach & Wellness Resort",z:"Cancún/Yucatán, Mexiko",d:"14 Tage",b:"AI",x:"Suite",p:1971,k:"11174/282",v:"03.12.2026"},
+{c:"Tansania",s:"Urlaubsguru",h:"Hotel RIU Palace Zanzibar",z:"Sansibar, Tansania",d:"10 Tage",b:"AI",x:"Suite, Transfer",p:2117,k:"102388/454",v:"03.12.2026"},
+{c:"Malediven",s:"Urlaubsguru",h:"The Barefoot Eco Hotel",z:"Malediven",d:"14 Tage",b:"HP",x:"Doppelzimmer, Transfer",p:2171,k:"147328/342",v:"03.12.2026"},
+{c:"Malediven",s:"Urlaubsguru",h:"Kuredu Resort & Spa",z:"Malediven",d:"14 Tage",b:"VP",x:"Bungalow, Transfer",p:2406,k:"4638/342",v:"03.12.2026"},
+{c:"USA",s:"Urlaubsguru",h:"Hotel Riu Plaza New York Times Square",z:"New York, USA",d:"8 Tage",b:"FR",x:"Doppelzimmer, Transfer, Zug zum Flug",p:2412,k:"159270/697",v:"03.12.2026"},
+{c:"USA",s:"Urlaubsguru",h:"Kixby",z:"New York, USA",d:"8 Tage",b:"FR",x:"Doppelzimmer, Transfer, Zug zum Flug",p:2454,k:"45771/697",v:"03.12.2026"},
+{c:"Finnland",s:"Urlaubspiraten",h:"4★ Design-Lodge mit Privatsauna",z:"Lappland, Finnland",d:"8 Tage",b:"VP",x:"Direktflüge, 5 Aktivitäten",p:2590,u:"https://www.urlaubspiraten.de/pauschalreisen/winterromantik-in-lappland-nordic",v:"03.12.2026"},
+{c:"Vietnam",s:"Lidl Reisen",h:"Kleingruppen-Rundreise „Faszination Indochina“",z:"Vietnam bis Thailand",t:"16.04.–30.04.2027",d:"15 Tage / 14 Nächte",b:"",x:"Rundreise, inkl. Flug",p:2699,u:"https://www.lidl-reisen.de/product/RO-3960377-PR/details?pId=RO-3960377-PR",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Kreuzfahrt Spectrum of the Seas (Innenkabine)",z:"Tokio bis Hongkong (Kreuzfahrt), Japan",t:"18.10.–03.11.2027",d:"17 Tage / 16 Nächte",b:"",x:"Kreuzfahrt, inkl. Flug",p:2699,u:"https://www.lidl-reisen.de/product/CR-4013749-PR/details?pId=CR-4013749-PR",v:"03.12.2026"},
+{c:"Malediven",s:"Urlaubsguru",h:"Meeru Maldives Resort Island",z:"Malediven",d:"14 Tage",b:"VP",x:"Villa, Transfer",p:2814,k:"58415/342",v:"03.12.2026"},
+{c:"Costa Rica",s:"Lidl Reisen",h:"Rundreise „Costa Rica Aktiv“",z:"Costa Rica",t:"14.06.–28.06.2027",d:"15 Tage / 14 Nächte",b:"",x:"Rundreise, inkl. Flug",p:3399,u:"https://www.lidl-reisen.de/product/RO-4058564-PR/details?pId=RO-4058564-PR",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Hotel Mystays Premier Narita",z:"Narita, Japan",t:"10.02.–16.02.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Doppelzimmer Comfort, inkl. Flug",p:1138,u:"https://www.lidl-reisen.de/product/PA-42247/details?pId=PA-42247",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"ANA Crowne Plaza Narita",z:"Narita, Japan",t:"26.01.–01.02.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"2 Einzelbetten Standard, inkl. Flug",p:1185,u:"https://www.lidl-reisen.de/product/PA-37919/details?pId=PA-37919",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"InterContinental Yokohama Grand",z:"Yokohama, Japan",t:"14.01.–20.01.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"1 Queen Cosy, inkl. Flug",p:1326,u:"https://www.lidl-reisen.de/product/PA-42239/details?pId=PA-42239",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"The Yokohama Bay Hotel Tokyu",z:"Yokohama, Japan",t:"17.01.–23.01.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Deluxe, Stadtblick, inkl. Flug",p:1354,u:"https://www.lidl-reisen.de/product/PA-42240/details?pId=PA-42240",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"HOTEL MYSTAYS Haneda",z:"Tokio, Japan",t:"20.01.–26.01.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Doppelzimmer, inkl. Flug",p:1184,u:"https://www.lidl-reisen.de/product/PA-458391/details?pId=PA-458391",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Sunshine City Prince Hotel",z:"Tokio, Japan",t:"15.06.–21.06.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Twin Economy, inkl. Flug",p:1180,u:"https://www.lidl-reisen.de/product/PA-111080/details?pId=PA-111080",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Monterey Hanzomon",z:"Tokio, Japan",t:"09.06.–15.06.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Dreibettzimmer Superior, inkl. Flug",p:1453,u:"https://www.lidl-reisen.de/product/PA-132562/details?pId=PA-132562",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Mitsui Garden Hotel Ginza Premier",z:"Tokio, Japan",t:"14.01.–20.01.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Doppelzimmer Standard, inkl. Flug",p:1641,u:"https://www.lidl-reisen.de/product/PA-129678/details?pId=PA-129678",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Hotel JAL City Haneda Tokyo West Wing",z:"Tokio, Japan",t:"27.01.–02.02.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Doppelzimmer Standard, inkl. Flug",p:1250,u:"https://www.lidl-reisen.de/product/PA-611554/details?pId=PA-611554",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Mitsui Garden Hotel Toyosu Premier",z:"Tokio, Japan",t:"13.01.–19.01.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Doppelzimmer Gartenblick, inkl. Flug",p:1461,u:"https://www.lidl-reisen.de/product/PA-1272818/details?pId=PA-1272818",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Hotel Gracery Ginza",z:"Tokio, Japan",t:"09.06.–15.06.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Doppelzimmer, inkl. Flug",p:1338,u:"https://www.lidl-reisen.de/product/PA-138463/details?pId=PA-138463",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Hilton Tokyo Odaiba",z:"Tokio, Japan",t:"17.01.–23.01.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Twin, inkl. Flug",p:1731,u:"https://www.lidl-reisen.de/product/PA-86572/details?pId=PA-86572",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Royal Park Hotel",z:"Tokio, Japan",t:"12.01.–18.01.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Doppelzimmer Standard, inkl. Flug",p:1599,u:"https://www.lidl-reisen.de/product/PA-57647/details?pId=PA-57647",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"The Prince Karuizawa",z:"Karuizawa, Japan",t:"08.12.–14.12.2026",d:"7 Tage / 6 Nächte",b:"OV",x:"Superior, 2 Betten, inkl. Flug",p:1704,u:"https://www.lidl-reisen.de/product/PA-261044/details?pId=PA-261044",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"East 21 Tokyo",z:"Tokio, Japan",t:"09.06.–15.06.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Twin Standard, inkl. Flug",p:1301,u:"https://www.lidl-reisen.de/product/PA-106797/details?pId=PA-106797",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Hilton Tokyo",z:"Tokio, Japan",t:"26.01.–31.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"Twin Hilton, inkl. Flug",p:1668,u:"https://www.lidl-reisen.de/product/PA-42256/details?pId=PA-42256",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"E Hotel Higashi Shinjuku",z:"Tokio, Japan",t:"09.06.–15.06.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Doppelzimmer Nichtraucher, inkl. Flug",p:1159,u:"https://www.lidl-reisen.de/product/PA-278904/details?pId=PA-278904",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Mercure Tokyo Haneda Airport",z:"Tokio, Japan",t:"13.06.–18.06.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"Superior, 2 Einzelbetten, inkl. Flug",p:1166,u:"https://www.lidl-reisen.de/product/PA-1421330/details?pId=PA-1421330",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Grand Prince Hotel Takanawa",z:"Tokio, Japan",t:"13.06.–18.06.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"Superior Doppelzimmer, inkl. Flug",p:1380,u:"https://www.lidl-reisen.de/product/PA-81915/details?pId=PA-81915",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Sheraton Miyako Hotel Tokyo",z:"Tokio, Japan",t:"15.06.–21.06.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Premier-Zimmer, inkl. Flug",p:1691,u:"https://www.lidl-reisen.de/product/PA-73153/details?pId=PA-73153",v:"03.12.2026"},
+{c:"Japan",s:"Lidl Reisen",h:"Mitsui Garden Hotel Yokohama Minatomirai Premier",z:"Yokohama, Japan",t:"14.01.–20.01.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"Superior-Zimmer, inkl. Flug",p:1433,u:"https://www.lidl-reisen.de/product/PA-1393158/details?pId=PA-1393158",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Glenrothes",z:"Glenrothes, Schottland",t:"15.01.–20.01.2027",d:"6 Tage / 5 Nächte",b:"FR",x:"inkl. Flug",p:387,u:"https://www.lidl-reisen.de/product/PA-107006/details?pId=PA-107006",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Dunfermline",z:"Dunfermline, Schottland",t:"15.01.–20.01.2027",d:"6 Tage / 5 Nächte",b:"FR",x:"inkl. Flug",p:420,u:"https://www.lidl-reisen.de/product/PA-72126/details?pId=PA-72126",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Courtyard Glasgow Airport",z:"Paisley (Glasgow), Schottland",t:"25.01.–31.01.2027",d:"7 Tage / 6 Nächte",b:"OV",x:"inkl. Flug",p:503,u:"https://www.lidl-reisen.de/product/PA-50204/details?pId=PA-50204",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Best Western Balgeddie House Hotel",z:"Glenrothes, Schottland",t:"15.01.–20.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:446,u:"https://www.lidl-reisen.de/product/PA-158355/details?pId=PA-158355",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Hamilton",z:"Hamilton (Glasgow), Schottland",t:"17.12.–24.12.2026",d:"8 Tage / 7 Nächte",b:"FR",x:"inkl. Flug",p:536,u:"https://www.lidl-reisen.de/product/PA-131313/details?pId=PA-131313",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Point A Hotel Edinburgh Haymarket",z:"Edinburgh, Schottland",t:"17.01.–22.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:481,u:"https://www.lidl-reisen.de/product/PA-1106473/details?pId=PA-1106473",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Indigo Edinburgh",z:"Edinburgh, Schottland",t:"10.01.–15.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:514,u:"https://www.lidl-reisen.de/product/PA-18388/details?pId=PA-18388",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Moxy Edinburgh Airport",z:"Edinburgh, Schottland",t:"15.01.–20.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:386,u:"https://www.lidl-reisen.de/product/PA-918756/details?pId=PA-918756",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Edinburgh",z:"Edinburgh, Schottland",t:"15.01.–20.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:392,u:"https://www.lidl-reisen.de/product/PA-31709/details?pId=PA-31709",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Leonardo Royal Hotel Edinburgh",z:"Edinburgh, Schottland",t:"10.01.–15.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:603,u:"https://www.lidl-reisen.de/product/PA-15133/details?pId=PA-15133",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"ibis Edinburgh Centre South Bridge – Royal Mile",z:"Edinburgh, Schottland",t:"17.01.–22.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:508,u:"https://www.lidl-reisen.de/product/PA-391873/details?pId=PA-391873",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Ten Hill Place Hotel",z:"Edinburgh, Schottland",t:"17.01.–22.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:414,u:"https://www.lidl-reisen.de/product/PA-77867/details?pId=PA-77867",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Leonardo Hotel Edinburgh Haymarket",z:"Edinburgh, Schottland",t:"17.01.–22.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:484,u:"https://www.lidl-reisen.de/product/PA-60665/details?pId=PA-60665",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Kimpton Charlotte Square",z:"Edinburgh, Schottland",t:"17.01.–22.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:669,u:"https://www.lidl-reisen.de/product/PA-34548/details?pId=PA-34548",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Four Points by Sheraton Edinburgh",z:"Edinburgh, Schottland",t:"10.01.–15.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:419,u:"https://www.lidl-reisen.de/product/PA-46370/details?pId=PA-46370",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Moxy Edinburgh Fountainbridge",z:"Edinburgh, Schottland",t:"18.01.–23.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:457,u:"https://www.lidl-reisen.de/product/PA-1279451/details?pId=PA-1279451",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Residence Inn Edinburgh",z:"Edinburgh, Schottland",t:"17.01.–22.01.2027",d:"6 Tage / 5 Nächte",b:"FR",x:"inkl. Flug",p:593,u:"https://www.lidl-reisen.de/product/PA-277670/details?pId=PA-277670",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"W Edinburgh",z:"Edinburgh, Schottland",t:"15.01.–20.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:746,u:"https://www.lidl-reisen.de/product/PA-1409952/details?pId=PA-1409952",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Novotel Edinburgh Park",z:"Edinburgh, Schottland",t:"18.01.–23.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:423,u:"https://www.lidl-reisen.de/product/PA-101937/details?pId=PA-101937",v:"03.12.2026"},
+{c:"Schottland",s:"Lidl Reisen",h:"Delta Hotels by Marriott Edinburgh",z:"Edinburgh, Schottland",t:"15.01.–20.01.2027",d:"6 Tage / 5 Nächte",b:"OV",x:"inkl. Flug",p:444,u:"https://www.lidl-reisen.de/product/PA-50791/details?pId=PA-50791",v:"03.12.2026"},
+{c:"Japan",s:"DERTOUR",h:"Japan zum Kennenlernen (Busrundreise)",z:"Tokio, Kyoto, Hiroshima, Japan",d:"Rundreise",b:"",x:"Rundreise inkl. Flug lt. Titel",p:3799,u:"https://www.dertour.de/rundreise/japan-zum-kennenlernen-inkl-flug-7YxUoS",v:"03.12.2026"},
+{c:"Südkorea",s:"DERTOUR",h:"Südkorea und Japan entdecken (Busrundreise)",z:"Seoul bis Tokio, Südkorea",d:"Rundreise",b:"",x:"Rundreise inkl. Flug lt. Titel",p:4850,u:"https://www.dertour.de/rundreise/suedkorea-und-japan-entdecken-inkl-flug-7YxVB5",v:"03.12.2026"},
+{c:"Südkorea",s:"DERTOUR",h:"Südkorea aktiv (Kleingruppe)",z:"Seoul, Südkorea",d:"Rundreise",b:"",x:"Rundreise inkl. Flug lt. Titel",p:4500,u:"https://www.dertour.de/rundreise/suedkorea-aktiv-inkl-flug-7YzteL",v:"03.12.2026"},
+{c:"Schottland",s:"DERTOUR",h:"Schottische Highlights",z:"Edinburgh, Schottland",d:"Rundreise",b:"",x:"Rundreise mit Flug (Option auf der Seite wählen)",p:2110,u:"https://www.dertour.de/rundreise/schottische-highlights-7Yp6CF",v:"03.12.2026"},
+{c:"Schottland",s:"DERTOUR",h:"Highlands & Islands (Mietwagen-Rundreise)",z:"Oban, Highlands, Schottland",d:"Rundreise",b:"",x:"Autoreise mit Flug (Option auf der Seite wählen)",p:1175,u:"https://www.dertour.de/rundreise/highlands-islands-7Yp6Fn",v:"03.12.2026"},
+{c:"Schottland",s:"DERTOUR",h:"Stippvisite Schottland (Mietwagen-Rundreise)",z:"Edinburgh, Schottland",d:"Rundreise",b:"",x:"Autoreise mit Flug (Option auf der Seite wählen)",p:940,u:"https://www.dertour.de/rundreise/stippvisite-schottland-7YrVfZ",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"HND",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Tokio (Haneda)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"11.01.–28.01.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:926,u:"https://www.ana.co.jp/plan-book/de-de/flights-to-tokyo",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"HND",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Tokio (Haneda)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"15.01.–24.01.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:926,u:"https://www.ana.co.jp/plan-book/de-de/flights-to-tokyo",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"HND",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Tokio (Haneda)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"26.12.2026–16.01.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:926,u:"https://www.ana.co.jp/plan-book/de-de/flights-to-tokyo",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"HND",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Tokio (Haneda)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"25.02.–11.03.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:927,u:"https://www.ana.co.jp/plan-book/de-de/flights-from-frankfurt-to-tokyo",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"MYJ",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Matsuyama",z:"Matsuyama, Japan",a:"Frankfurt (FRA)",t:"31.01.2027–17.02.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:922,u:"https://www.ana.co.jp/plan-book/de-de/flights-to-japan",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"FUK",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Fukuoka",z:"Fukuoka, Japan",a:"Frankfurt (FRA)",t:"04.02.2027–21.02.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:924,u:"https://www.ana.co.jp/plan-book/de-de/flights-to-japan",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"HND",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Tokio (Haneda)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"23.02.2027–11.03.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:927,u:"https://www.ana.co.jp/plan-book/de-de/flights-to-japan",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"HND",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Tokio (Haneda)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"22.02.2027–09.03.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:926,u:"https://www.ana.co.jp/plan-book/de-de/flights-from-frankfurt-to-tokyo",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"HND",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Tokio (Haneda)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"25.02.2027–16.03.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:962,u:"https://www.ana.co.jp/plan-book/de-de/flights-from-frankfurt-to-tokyo",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"OSA",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Osaka",z:"Osaka, Japan",a:"Frankfurt (FRA)",t:"24.02.2027–11.03.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:926,u:"https://www.ana.co.jp/plan-book/de-de/flights-from-germany",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"OSA",cab:"economy",c:"Japan",s:"ANA",h:"Frankfurt → Osaka",z:"Osaka, Japan",a:"Frankfurt (FRA)",t:"03.02.2027–18.02.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:926,u:"https://www.ana.co.jp/plan-book/de-de/flights-from-germany",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"HND",cab:"economy",c:"Japan",s:"ANA",h:"Düsseldorf → Tokio (Haneda)",z:"Tokio, Japan",a:"Düsseldorf (DUS)",t:"01.02.2027–11.02.2027",d:"Hin- und Rückflug, Economy",x:"ANA",p:907,u:"https://www.ana.co.jp/plan-book/de-de/flights-from-germany",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"TYO",cab:"economy",c:"Japan",s:"Japan Airlines",h:"Frankfurt → Tokio",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"16.02.2027–02.03.2027",d:"Hin- und Rückflug, Economy",x:"Japan Airlines",p:985,u:"https://www.jal.co.jp/flights/de-de/fl%C3%BCge-nach-tokio",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"NRT",cab:"economy",c:"Japan",s:"Japan Airlines",h:"Frankfurt → Tokio (Narita)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"03.02.2027–19.02.2027",d:"Hin- und Rückflug, Economy",x:"Japan Airlines",p:985,u:"https://www.jal.co.jp/flights/de-de/fl%C3%BCge-nach-tokio",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"TYO",cab:"economy",c:"Japan",s:"Japan Airlines",h:"Frankfurt → Tokio",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"12.01.2027–31.01.2027",d:"Hin- und Rückflug, Economy",x:"Japan Airlines",p:1034,u:"https://www.jal.co.jp/flights/de-de/fl%C3%BCge-nach-japan",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"TYO",cab:"economy",c:"Japan",s:"Japan Airlines",h:"Frankfurt → Tokio",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"13.01.2027–18.01.2027",d:"Hin- und Rückflug, Economy",x:"Japan Airlines",p:1122,u:"https://www.jal.co.jp/flights/de-de/fl%C3%BCge-von-frankfurt-nach-tokio",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"NRT",cab:"economy",c:"Japan",s:"Japan Airlines",h:"Frankfurt → Tokio (Narita)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"12.05.2027–31.05.2027",d:"Hin- und Rückflug, Economy",x:"Japan Airlines",p:1178,u:"https://www.jal.co.jp/flights/de-de/fl%C3%BCge-von-frankfurt-nach-tokio",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"NRT",cab:"economy",c:"Japan",s:"Japan Airlines",h:"Frankfurt → Tokio (Narita)",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"06.06.2027–17.06.2027",d:"Hin- und Rückflug, Economy",x:"Japan Airlines",p:1023,u:"https://www.jal.co.jp/flights/de-de/fl%C3%BCge-nach-tokio",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"TYO",cab:"economy",c:"Japan",s:"Japan Airlines",h:"Frankfurt → Tokio",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"13.06.2027–05.07.2027",d:"Hin- und Rückflug, Economy",x:"Japan Airlines",p:1213,u:"https://www.jal.co.jp/flights/de-de/fl%C3%BCge-von-frankfurt-nach-japan",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"TYO",cab:"economy",c:"Japan",s:"Japan Airlines",h:"Frankfurt → Tokio",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"08.02.–01.03.2027",d:"Hin- und Rückflug, Economy",x:"Japan Airlines",p:985,u:"https://www.jal.co.jp/flights/de-de/fl%C3%BCge-nach-japan",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"TYO",cab:"economy",c:"Japan",s:"Japan Airlines",h:"Frankfurt → Tokio",z:"Tokio, Japan",a:"Frankfurt (FRA)",t:"12.12.–20.12.2026",d:"Hin- und Rückflug, Economy",x:"Japan Airlines",p:1033,u:"https://www.jal.co.jp/flights/de-de/fl%c3%bcge-nach-tokio",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"ICN",cab:"economy",c:"Südkorea",s:"Korean Air",h:"Frankfurt → Seoul (Incheon)",z:"Seoul, Südkorea",a:"Frankfurt (FRA)",t:"05.05.–12.05.2027",d:"Hin- und Rückflug, Economy",x:"Korean Air",p:857,u:"https://www.koreanair.com/flights/de-de/",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"YTO",cab:"economy",c:"Kanada",s:"Urlaubspiraten",h:"Lufthansa nach Kanada (Suche: Frankfurt → Toronto)",z:"Toronto, Vancouver, Montreal u. a., Kanada",d:"Hin- und Rückflug, Economy",x:"Lufthansa",p:448,u:"https://www.urlaubspiraten.de/fluege/kanada-lufthansa",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"BLR",cab:"business",c:"Indien",s:"Travel-Dealz",h:"Frankfurt → Bangalore (Air India)",z:"Bangalore, Indien",a:"Frankfurt (FRA)",t:"März bis Juni 2027 (buchbar bis 04.12.2026)",d:"Hin- und Rückflug, Business",x:"Air India",p:1416,u:"https://travel-dealz.de/deal/bangalore-airindia-business/",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"ICN",cab:"business",c:"Südkorea",s:"Travel-Dealz",h:"Frankfurt → Seoul (MIAT)",z:"Seoul, Südkorea",a:"Frankfurt (FRA)",t:"Nov.–Dez. 2026, Feb.–März 2027",d:"Hin- und Rückflug, Business",x:"MIAT (Stopover Mongolei möglich)",p:1516,u:"https://travel-dealz.de/deal/seoul-miat-business-class/",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"PMI",cab:"economy",c:"Spanien",s:"fluege.de",h:"Düsseldorf → Palma de Mallorca",z:"Palma de Mallorca, Spanien",a:"Düsseldorf (DUS)",t:"02.03.2027–07.03.2027",d:"Hin- und Rückflug, Economy",x:"Eurowings (über fluege.de)",p:96,u:"https://www.fluege.de/Katalog/Mallorca/Flug-316",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"PMI",cab:"economy",c:"Spanien",s:"fluege.de",h:"Köln/Bonn → Palma de Mallorca",z:"Palma de Mallorca, Spanien",a:"Köln/Bonn (CGN)",t:"23.12.2026–24.12.2026",d:"Hin- und Rückflug, Economy",x:"Ryanair (über fluege.de)",p:103,u:"https://www.fluege.de/Katalog/Mallorca/Flug-316",v:"03.12.2026"},
+{y:"flug",o:"FKB",dst:"PMI",cab:"economy",c:"Spanien",s:"fluege.de",h:"Karlsruhe/Baden-Baden → Palma de Mallorca",z:"Palma de Mallorca, Spanien",a:"Karlsruhe/Baden-Baden (FKB)",t:"22.01.2027–24.01.2027",d:"Hin- und Rückflug, Economy",x:"Ryanair (über fluege.de)",p:117,u:"https://www.fluege.de/Katalog/Mallorca/Flug-316",v:"03.12.2026"},
+{y:"flug",o:"HHN",dst:"PMI",cab:"economy",c:"Spanien",s:"fluege.de",h:"Frankfurt-Hahn → Palma de Mallorca",z:"Palma de Mallorca, Spanien",a:"Frankfurt-Hahn (HHN)",t:"01.01.2027–06.01.2027",d:"Hin- und Rückflug, Economy",x:"Ryanair (über fluege.de)",p:175,u:"https://www.fluege.de/Katalog/Mallorca/Flug-316",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"PMI",cab:"economy",c:"Spanien",s:"fluege.de",h:"Frankfurt → Palma de Mallorca",z:"Palma de Mallorca, Spanien",a:"Frankfurt (FRA)",t:"17.12.2026–20.12.2026",d:"Hin- und Rückflug, Economy",x:"versch. Airlines (über fluege.de)",p:185,u:"https://www.fluege.de/Katalog/Mallorca/Flug-316",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"PMI",cab:"economy",c:"Spanien",s:"fluege.de",h:"Düsseldorf → Palma de Mallorca",z:"Palma de Mallorca, Spanien",a:"Düsseldorf (DUS)",t:"25.12.2026–30.12.2026",d:"Hin- und Rückflug, Economy",x:"Swiss (über fluege.de)",p:250,u:"https://www.fluege.de/Katalog/Mallorca/Flug-316",v:"03.12.2026"},
+{y:"flug",o:"HHN",dst:"FCO",cab:"economy",c:"Italien",s:"fluege.de",h:"Frankfurt-Hahn → Rom",z:"Rom, Italien",a:"Frankfurt-Hahn (HHN)",t:"04.01.2027–14.01.2027",d:"Hin- und Rückflug, Economy",x:"Ryanair (über fluege.de)",p:60,u:"https://www.fluege.de/Katalog/Rom/Flug-445",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"FCO",cab:"economy",c:"Italien",s:"fluege.de",h:"Düsseldorf → Rom",z:"Rom, Italien",a:"Düsseldorf (DUS)",t:"15.01.2027–18.01.2027",d:"Hin- und Rückflug, Economy",x:"Eurowings (über fluege.de)",p:111,u:"https://www.fluege.de/Katalog/Rom/Flug-445",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"FCO",cab:"economy",c:"Italien",s:"fluege.de",h:"Frankfurt → Rom",z:"Rom, Italien",a:"Frankfurt (FRA)",t:"10.12.2026–11.12.2026",d:"Hin- und Rückflug, Economy",x:"easyJet (über fluege.de)",p:176,u:"https://www.fluege.de/Katalog/Rom/Flug-445",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"FCO",cab:"economy",c:"Italien",s:"fluege.de",h:"Köln/Bonn → Rom",z:"Rom, Italien",a:"Köln/Bonn (CGN)",t:"11.12.2026–11.12.2026",d:"Hin- und Rückflug, Economy",x:"versch. Airlines (über fluege.de)",p:223,u:"https://www.fluege.de/Katalog/Rom/Flug-445",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"LIS",cab:"economy",c:"Portugal",s:"fluege.de",h:"Frankfurt → Lissabon",z:"Lissabon, Portugal",a:"Frankfurt (FRA)",t:"26.01.2027–31.01.2027",d:"Hin- und Rückflug, Economy",x:"Air France (über fluege.de)",p:216,u:"https://www.fluege.de/Katalog/Lissabon/Flug-409",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"LIS",cab:"economy",c:"Portugal",s:"fluege.de",h:"Düsseldorf → Lissabon",z:"Lissabon, Portugal",a:"Düsseldorf (DUS)",t:"24.12.2026–27.12.2026",d:"Hin- und Rückflug, Economy",x:"Eurowings (über fluege.de)",p:345,u:"https://www.fluege.de/Katalog/Lissabon/Flug-409",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"LIS",cab:"economy",c:"Portugal",s:"fluege.de",h:"Köln/Bonn → Lissabon",z:"Lissabon, Portugal",a:"Köln/Bonn (CGN)",t:"26.12.2026–01.01.2027",d:"Hin- und Rückflug, Economy",x:"Lufthansa (über fluege.de)",p:485,u:"https://www.fluege.de/Katalog/Lissabon/Flug-409",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"AYT",cab:"economy",c:"Türkei",s:"fluege.de",h:"Frankfurt → Antalya",z:"Antalya, Türkei",a:"Frankfurt (FRA)",t:"10.12.2026–24.12.2026",d:"Hin- und Rückflug, Economy",x:"SunExpress (über fluege.de)",p:150,u:"https://www.fluege.de/Katalog/Antalya/Flug-340",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"AYT",cab:"economy",c:"Türkei",s:"fluege.de",h:"Düsseldorf → Antalya",z:"Antalya, Türkei",a:"Düsseldorf (DUS)",t:"13.12.2026–19.12.2026",d:"Hin- und Rückflug, Economy",x:"versch. Airlines (über fluege.de)",p:153,u:"https://www.fluege.de/Katalog/Antalya/Flug-340",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"AYT",cab:"economy",c:"Türkei",s:"fluege.de",h:"Köln/Bonn → Antalya",z:"Antalya, Türkei",a:"Köln/Bonn (CGN)",t:"21.12.2026–28.12.2026",d:"Hin- und Rückflug, Economy",x:"SunExpress (über fluege.de)",p:290,u:"https://www.fluege.de/Katalog/Antalya/Flug-340",v:"03.12.2026"},
+{y:"flug",o:"SCN",dst:"AYT",cab:"economy",c:"Türkei",s:"fluege.de",h:"Saarbrücken → Antalya",z:"Antalya, Türkei",a:"Saarbrücken (SCN)",t:"23.12.2026–30.12.2026",d:"Hin- und Rückflug, Economy",x:"SunExpress (über fluege.de)",p:350,u:"https://www.fluege.de/Katalog/Antalya/Flug-340",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"BKK",cab:"economy",c:"Thailand",s:"fluege.de",h:"Frankfurt → Bangkok",z:"Bangkok, Thailand",a:"Frankfurt (FRA)",t:"06.03.2027–21.03.2027",d:"Hin- und Rückflug, Economy",x:"China Southern (über fluege.de)",p:540,u:"https://www.fluege.de/Katalog/Bangkok/Flug-345",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"BKK",cab:"economy",c:"Thailand",s:"fluege.de",h:"Frankfurt → Bangkok",z:"Bangkok, Thailand",a:"Frankfurt (FRA)",t:"06.01.2027–24.01.2027",d:"Hin- und Rückflug, Economy",x:"China Southern (über fluege.de)",p:556,u:"https://www.fluege.de/Katalog/Bangkok/Flug-345",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"BKK",cab:"economy",c:"Thailand",s:"fluege.de",h:"Düsseldorf → Bangkok",z:"Bangkok, Thailand",a:"Düsseldorf (DUS)",t:"08.01.2027–23.01.2027",d:"Hin- und Rückflug, Economy",x:"Qatar Airways (über fluege.de)",p:714,u:"https://www.fluege.de/Katalog/Bangkok/Flug-345",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"BKK",cab:"economy",c:"Thailand",s:"fluege.de",h:"Köln/Bonn → Bangkok",z:"Bangkok, Thailand",a:"Köln/Bonn (CGN)",t:"03.01.2027–23.01.2027",d:"Hin- und Rückflug, Economy",x:"Qatar Airways (über fluege.de)",p:1002,u:"https://www.fluege.de/Katalog/Bangkok/Flug-345",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"AGP",cab:"economy",c:"Spanien",s:"fluege.de",h:"Düsseldorf → Málaga",z:"Málaga, Spanien",a:"Düsseldorf (DUS)",t:"05.12.2026–12.12.2026",d:"Hin- und Rückflug, Economy",x:"Eurowings (über fluege.de)",p:151,u:"https://www.fluege.de/Katalog/Malaga/Flug-414",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"AGP",cab:"economy",c:"Spanien",s:"fluege.de",h:"Frankfurt → Málaga",z:"Málaga, Spanien",a:"Frankfurt (FRA)",t:"04.12.2026–07.12.2026",d:"Hin- und Rückflug, Economy",x:"Air Europa (über fluege.de)",p:218,u:"https://www.fluege.de/Katalog/Malaga/Flug-414",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"ATH",cab:"economy",c:"Griechenland",s:"fluege.de",h:"Düsseldorf → Athen",z:"Athen, Griechenland",a:"Düsseldorf (DUS)",t:"06.12.2026–13.12.2026",d:"Hin- und Rückflug, Economy",x:"Eurowings (über fluege.de)",p:110,u:"https://www.fluege.de/Katalog/Athen/Flug-341",v:"03.12.2026"},
+{y:"flug",o:"FKB",dst:"ATH",cab:"economy",c:"Griechenland",s:"fluege.de",h:"Karlsruhe/Baden-Baden → Athen",z:"Athen, Griechenland",a:"Karlsruhe/Baden-Baden (FKB)",t:"04.12.2026–08.12.2026",d:"Hin- und Rückflug, Economy",x:"Wizz Air (über fluege.de)",p:207,u:"https://www.fluege.de/Katalog/Athen/Flug-341",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"VIE",cab:"economy",c:"Österreich",s:"fluege.de",h:"Frankfurt → Wien",z:"Wien, Österreich",a:"Frankfurt (FRA)",t:"25.12.2026–28.12.2026",d:"Hin- und Rückflug, Economy",x:"Austrian (über fluege.de)",p:137,u:"https://www.fluege.de/Katalog/Wien/Flug-484",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"VIE",cab:"economy",c:"Österreich",s:"fluege.de",h:"Köln/Bonn → Wien",z:"Wien, Österreich",a:"Köln/Bonn (CGN)",t:"14.12.2026–16.12.2026",d:"Hin- und Rückflug, Economy",x:"Ryanair (über fluege.de)",p:142,u:"https://www.fluege.de/Katalog/Wien/Flug-484",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"VIE",cab:"economy",c:"Österreich",s:"fluege.de",h:"Frankfurt → Wien",z:"Wien, Österreich",a:"Frankfurt (FRA)",t:"19.12.2026–20.12.2026",d:"Hin- und Rückflug, Economy",x:"Austrian (über fluege.de)",p:152,u:"https://www.fluege.de/Katalog/Wien/Flug-484",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"VIE",cab:"economy",c:"Österreich",s:"fluege.de",h:"Düsseldorf → Wien",z:"Wien, Österreich",a:"Düsseldorf (DUS)",t:"18.12.2026–20.12.2026",d:"Hin- und Rückflug, Economy",x:"Lufthansa (über fluege.de)",p:226,u:"https://www.fluege.de/Katalog/Wien/Flug-484",v:"03.12.2026"},
+{y:"flug",o:"HHN",dst:"VIE",cab:"economy",c:"Österreich",s:"fluege.de",h:"Frankfurt-Hahn → Wien",z:"Wien, Österreich",a:"Frankfurt-Hahn (HHN)",t:"23.01.2027–29.01.2027",d:"Hin- und Rückflug, Economy",x:"Air Serbia (über fluege.de)",p:423,u:"https://www.fluege.de/Katalog/Wien/Flug-484",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"MAN",cab:"economy",c:"England",s:"fluege.de",h:"Düsseldorf → Manchester",z:"Manchester, England",a:"Düsseldorf (DUS)",t:"11.12.2026–13.12.2026",d:"Hin- und Rückflug, Economy",x:"Eurowings (über fluege.de)",p:166,u:"https://www.fluege.de/Katalog/Manchester/Flug-416",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"MAN",cab:"economy",c:"England",s:"fluege.de",h:"Köln/Bonn → Manchester",z:"Manchester, England",a:"Köln/Bonn (CGN)",t:"27.12.2026–02.01.2027",d:"Hin- und Rückflug, Economy",x:"Jet2 (über fluege.de)",p:192,u:"https://www.fluege.de/Katalog/Manchester/Flug-416",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"MAN",cab:"economy",c:"England",s:"fluege.de",h:"Frankfurt → Manchester",z:"Manchester, England",a:"Frankfurt (FRA)",t:"22.12.2026–23.12.2026",d:"Hin- und Rückflug, Economy",x:"Lufthansa (über fluege.de)",p:315,u:"https://www.fluege.de/Katalog/Manchester/Flug-416",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"LPL",cab:"economy",c:"England",s:"fluege.de",h:"Köln/Bonn → Liverpool",z:"Liverpool, England",a:"Köln/Bonn (CGN)",t:"02.04.2027–05.04.2027",d:"Hin- und Rückflug, Economy",x:"easyJet (über fluege.de)",p:337,u:"https://www.fluege.de/Katalog/Liverpool/Flug-16583",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"LPL",cab:"economy",c:"England",s:"fluege.de",h:"Düsseldorf → Liverpool",z:"Liverpool, England",a:"Düsseldorf (DUS)",t:"22.01.2027–24.01.2027",d:"Hin- und Rückflug, Economy",x:"versch. Airlines (über fluege.de)",p:336,u:"https://www.fluege.de/Katalog/Liverpool/Flug-16583",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"BHX",cab:"economy",c:"England",s:"fluege.de",h:"Düsseldorf → Birmingham",z:"Birmingham, England",a:"Düsseldorf (DUS)",t:"15.12.2026–18.12.2026",d:"Hin- und Rückflug, Economy",x:"Eurowings (über fluege.de)",p:155,u:"https://www.fluege.de/Katalog/Birmingham/Flug-352",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"BHX",cab:"economy",c:"England",s:"fluege.de",h:"Frankfurt → Birmingham",z:"Birmingham, England",a:"Frankfurt (FRA)",t:"19.12.2026–03.01.2027",d:"Hin- und Rückflug, Economy",x:"Lufthansa (über fluege.de)",p:230,u:"https://www.fluege.de/Katalog/Birmingham/Flug-352",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"BHX",cab:"economy",c:"England",s:"fluege.de",h:"Köln/Bonn → Birmingham",z:"Birmingham, England",a:"Köln/Bonn (CGN)",t:"10.12.2026–13.12.2026",d:"Hin- und Rückflug, Economy",x:"Lufthansa (über fluege.de)",p:1370,u:"https://www.fluege.de/Katalog/Birmingham/Flug-352",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"BRS",cab:"economy",c:"England",s:"fluege.de",h:"Düsseldorf → Bristol",z:"Bristol, England",a:"Düsseldorf (DUS)",t:"16.01.2027–23.01.2027",d:"Hin- und Rückflug, Economy",x:"KLM (über fluege.de)",p:313,u:"https://www.fluege.de/Katalog/Bristol/Flug-16516",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"BRS",cab:"economy",c:"England",s:"fluege.de",h:"Frankfurt → Bristol",z:"Bristol, England",a:"Frankfurt (FRA)",t:"11.12.2026–12.12.2026",d:"Hin- und Rückflug, Economy",x:"KLM (über fluege.de)",p:402,u:"https://www.fluege.de/Katalog/Bristol/Flug-16516",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"BRS",cab:"economy",c:"England",s:"fluege.de",h:"Köln/Bonn → Bristol",z:"Bristol, England",a:"Köln/Bonn (CGN)",t:"18.12.2026–21.12.2026",d:"Hin- und Rückflug, Economy",x:"Pegasus (über fluege.de)",p:1139,u:"https://www.fluege.de/Katalog/Bristol/Flug-16516",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"NCL",cab:"economy",c:"England",s:"fluege.de",h:"Frankfurt → Newcastle",z:"Newcastle, England",a:"Frankfurt (FRA)",t:"07.01.2027–19.01.2027",d:"Hin- und Rückflug, Economy",x:"British Airways (über fluege.de)",p:259,u:"https://www.fluege.de/Katalog/Newcastle/Flug-3650",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"NCL",cab:"economy",c:"England",s:"fluege.de",h:"Düsseldorf → Newcastle",z:"Newcastle, England",a:"Düsseldorf (DUS)",t:"25.12.2026–30.12.2026",d:"Hin- und Rückflug, Economy",x:"Air France (über fluege.de)",p:345,u:"https://www.fluege.de/Katalog/Newcastle/Flug-3650",v:"03.12.2026"},
+{y:"flug",o:"DUS",dst:"EDI",cab:"economy",c:"Schottland",s:"fluege.de",h:"Düsseldorf → Edinburgh",z:"Edinburgh, Schottland",a:"Düsseldorf (DUS)",t:"25.12.2026–27.12.2026",d:"Hin- und Rückflug, Economy",x:"Eurowings (über fluege.de)",p:176,u:"https://www.fluege.de/Katalog/Edinburgh/Flug-374",v:"03.12.2026"},
+{y:"flug",o:"CGN",dst:"EDI",cab:"economy",c:"Schottland",s:"fluege.de",h:"Köln/Bonn → Edinburgh",z:"Edinburgh, Schottland",a:"Köln/Bonn (CGN)",t:"10.12.2026–13.12.2026",d:"Hin- und Rückflug, Economy",x:"Eurowings (über fluege.de)",p:210,u:"https://www.fluege.de/Katalog/Edinburgh/Flug-374",v:"03.12.2026"},
+{y:"flug",o:"FRA",dst:"EDI",cab:"economy",c:"Schottland",s:"fluege.de",h:"Frankfurt → Edinburgh",z:"Edinburgh, Schottland",a:"Frankfurt (FRA)",t:"10.12.2026–16.12.2026",d:"Hin- und Rückflug, Economy",x:"Lufthansa (über fluege.de)",p:227,u:"https://www.fluege.de/Katalog/Edinburgh/Flug-374",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"Orchard Hotel 3* (Paddington) + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"01.02.2027–03.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug und Hotel getrennt buchen, ohne Transfer und Koffer",p:99,u:"https://www.urlaubstracker.de/england-london-orchard-hotel/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"Orchard Hotel 3* (Paddington) + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"15.02.2027–17.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug und Hotel getrennt buchen, ohne Transfer und Koffer",p:120,u:"https://www.urlaubstracker.de/england-london-orchard-hotel/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"Orchard Hotel 3* (Paddington) + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"22.02.2027–24.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug und Hotel getrennt buchen, ohne Transfer und Koffer",p:112,u:"https://www.urlaubstracker.de/england-london-orchard-hotel/",v:"03.12.2026"},
+{y:"pauschal",c:"Spanien",s:"Urlaubstracker",h:"Travelodge Barcelona del Vallès 3* + Flug",z:"Barcelona, Spanien",a:"Frankfurt-Hahn (HHN)",t:"07.12.2026–09.12.2026",d:"3 Tage / 2 Nächte",b:"",x:"Flug und Hotel getrennt buchen, ohne Transfer, Handgepäck kostet extra",p:196,u:"https://www.urlaubstracker.de/spanien-barcelona-travelodge-barcelona-del-valles/",v:"03.12.2026"},
+{y:"pauschal",c:"Spanien",s:"Urlaubstracker",h:"Travelodge Barcelona del Vallès 3* + Flug",z:"Barcelona, Spanien",a:"Frankfurt-Hahn (HHN)",t:"14.12.2026–16.12.2026",d:"3 Tage / 2 Nächte",b:"",x:"Flug und Hotel getrennt buchen, ohne Transfer, Handgepäck kostet extra",p:124,u:"https://www.urlaubstracker.de/spanien-barcelona-travelodge-barcelona-del-valles/",v:"03.12.2026"},
+{y:"pauschal",c:"Spanien",s:"Urlaubstracker",h:"Travelodge Barcelona del Vallès 3* + Flug",z:"Barcelona, Spanien",a:"Frankfurt-Hahn (HHN)",t:"21.12.2026–23.12.2026",d:"3 Tage / 2 Nächte",b:"",x:"Flug und Hotel getrennt buchen, ohne Transfer, Handgepäck kostet extra",p:179,u:"https://www.urlaubstracker.de/spanien-barcelona-travelodge-barcelona-del-valles/",v:"03.12.2026"},
+{y:"pauschal",c:"Spanien",s:"Urlaubstracker",h:"Travelodge Barcelona del Vallès 3* + Flug",z:"Barcelona, Spanien",a:"Frankfurt-Hahn (HHN)",t:"28.12.2026–30.12.2026",d:"3 Tage / 2 Nächte",b:"",x:"Flug und Hotel getrennt buchen, ohne Transfer, Handgepäck kostet extra",p:215,u:"https://www.urlaubstracker.de/spanien-barcelona-travelodge-barcelona-del-valles/",v:"03.12.2026"},
+{y:"pauschal",c:"Spanien",s:"Urlaubstracker",h:"Travelodge Barcelona del Vallès 3* + Flug",z:"Barcelona, Spanien",a:"Köln/Bonn (CGN)",t:"15.12.2026–17.12.2026",d:"3 Tage / 2 Nächte",b:"",x:"Flug und Hotel getrennt buchen, ohne Transfer, Handgepäck kostet extra",p:181,u:"https://www.urlaubstracker.de/spanien-barcelona-travelodge-barcelona-del-valles/",v:"03.12.2026"},
+{y:"pauschal",c:"Spanien",s:"Urlaubstracker",h:"Travelodge Barcelona del Vallès 3* + Flug",z:"Barcelona, Spanien",a:"Köln/Bonn (CGN)",t:"22.12.2026–24.12.2026",d:"3 Tage / 2 Nächte",b:"",x:"Flug und Hotel getrennt buchen, ohne Transfer, Handgepäck kostet extra",p:228,u:"https://www.urlaubstracker.de/spanien-barcelona-travelodge-barcelona-del-valles/",v:"03.12.2026"},
+{y:"pauschal",c:"Spanien",s:"Urlaubstracker",h:"Travelodge Barcelona del Vallès 3* + Flug",z:"Barcelona, Spanien",a:"Köln/Bonn (CGN)",t:"29.12.2026–31.12.2026",d:"3 Tage / 2 Nächte",b:"",x:"Flug und Hotel getrennt buchen, ohne Transfer, Handgepäck kostet extra",p:248,u:"https://www.urlaubstracker.de/spanien-barcelona-travelodge-barcelona-del-valles/",v:"03.12.2026"},
+{y:"pauschal",c:"Kroatien",s:"Urlaubstracker",h:"Allegra House + Ryanair-Flug",z:"Zagreb, Kroatien",a:"Karlsruhe/Baden-Baden (FKB)",t:"09.12.2026–11.12.2026",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug und Hotel getrennt buchen, ohne Transfer",p:111,u:"https://www.urlaubstracker.de/kroatien-allegra-house/",v:"03.12.2026"},
+{y:"pauschal",c:"Kroatien",s:"Urlaubstracker",h:"Allegra House + Ryanair-Flug",z:"Zagreb, Kroatien",a:"Karlsruhe/Baden-Baden (FKB)",t:"16.12.2026–18.12.2026",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug und Hotel getrennt buchen, ohne Transfer",p:111,u:"https://www.urlaubstracker.de/kroatien-allegra-house/",v:"03.12.2026"},
+{y:"pauschal",c:"Kroatien",s:"Urlaubstracker",h:"Allegra House + Ryanair-Flug",z:"Zagreb, Kroatien",a:"Karlsruhe/Baden-Baden (FKB)",t:"03.02.2027–05.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug und Hotel getrennt buchen, ohne Transfer",p:99,u:"https://www.urlaubstracker.de/kroatien-allegra-house/",v:"03.12.2026"},
+{y:"pauschal",c:"Kroatien",s:"Urlaubstracker",h:"Allegra House + Ryanair-Flug",z:"Zagreb, Kroatien",a:"Karlsruhe/Baden-Baden (FKB)",t:"10.02.2027–12.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug und Hotel getrennt buchen, ohne Transfer",p:129,u:"https://www.urlaubstracker.de/kroatien-allegra-house/",v:"03.12.2026"},
+{y:"pauschal",c:"Kroatien",s:"Urlaubstracker",h:"Allegra House + Ryanair-Flug",z:"Zagreb, Kroatien",a:"Karlsruhe/Baden-Baden (FKB)",t:"17.02.2027–19.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug und Hotel getrennt buchen, ohne Transfer",p:128,u:"https://www.urlaubstracker.de/kroatien-allegra-house/",v:"03.12.2026"},
+{y:"pauschal",c:"Kroatien",s:"Urlaubstracker",h:"Allegra House + Ryanair-Flug",z:"Zagreb, Kroatien",a:"Karlsruhe/Baden-Baden (FKB)",t:"24.02.2027–26.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug und Hotel getrennt buchen, ohne Transfer",p:111,u:"https://www.urlaubstracker.de/kroatien-allegra-house/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"18.01.–20.01.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:131,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"21.01.–23.01.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:140,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"25.01.–27.01.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:128,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"28.01.–30.01.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:133,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"01.02.–03.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:76,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"04.02.–06.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:94,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"08.02.–10.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:109,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"15.02.–17.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:88,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"18.02.–20.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:122,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"22.02.–24.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:118,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"25.02.–27.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:103,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"01.03.–03.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:127,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"04.03.–06.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:101,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"08.03.–10.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:87,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"11.03.–13.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:113,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"15.03.–17.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:98,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Karlsruhe/Baden-Baden (FKB)",t:"18.03.–20.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:102,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Frankfurt-Hahn (HHN)",t:"06.01.–08.01.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:144,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Frankfurt-Hahn (HHN)",t:"03.02.–05.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:81,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Frankfurt-Hahn (HHN)",t:"10.02.–12.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:124,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Frankfurt-Hahn (HHN)",t:"17.02.–19.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:101,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Frankfurt-Hahn (HHN)",t:"24.02.–26.02.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:157,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Frankfurt-Hahn (HHN)",t:"03.03.–05.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:84,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Frankfurt-Hahn (HHN)",t:"10.03.–12.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:91,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Frankfurt-Hahn (HHN)",t:"17.03.–19.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:95,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"pauschal",c:"England",s:"Urlaubstracker",h:"St Christopher’s Inn London Bridge + Ryanair-Flug",z:"London, England",a:"Frankfurt-Hahn (HHN)",t:"24.03.–26.03.2027",d:"3 Tage / 2 Nächte",b:"OV",x:"Flug nach London-Stansted und Hotel getrennt buchen, ohne Transfer und Koffer",p:151,u:"https://www.urlaubstracker.de/england-london-st-cristophers-inn-london-bridge/",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Glenrothes",z:"Glenrothes, Schottland",t:"21.03.–22.03.2027",d:"1 Nacht",b:"FR",x:"nur Hotel, ohne Flug",p:27,u:"https://www.lidl-reisen.de/product/AC-107006/details?pId=AC-107006",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Glasgow Airport",z:"Paisley (Glasgow), Schottland",t:"03.01.–04.01.2027",d:"1 Nacht",b:"FR",x:"nur Hotel, ohne Flug",p:33,u:"https://www.lidl-reisen.de/product/AC-53749/details?pId=AC-53749",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Best Western Balgeddie House Hotel",z:"Glenrothes, Schottland",t:"08.01.–09.01.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:44,u:"https://www.lidl-reisen.de/product/AC-158355/details?pId=AC-158355",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Courtyard Inverness Airport",z:"Inverness, Schottland",t:"21.03.–22.03.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:41,u:"https://www.lidl-reisen.de/product/AC-1122851/details?pId=AC-1122851",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Inverness",z:"Inverness, Schottland",t:"21.03.–22.03.2027",d:"1 Nacht",b:"FR",x:"nur Hotel, ohne Flug",p:33,u:"https://www.lidl-reisen.de/product/AC-53755/details?pId=AC-53755",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Coylumbridge Aviemore Hotel",z:"Aviemore, Schottland",t:"19.12.–20.12.2026",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:43,u:"https://www.lidl-reisen.de/product/AC-66421/details?pId=AC-66421",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Dunfermline",z:"Dunfermline, Schottland",t:"14.03.–15.03.2027",d:"1 Nacht",b:"FR",x:"nur Hotel, ohne Flug",p:35,u:"https://www.lidl-reisen.de/product/AC-72126/details?pId=AC-72126",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Glasgow Airport",z:"Paisley (Glasgow), Schottland",t:"24.12.–25.12.2026",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:39,u:"https://www.lidl-reisen.de/product/AC-107699/details?pId=AC-107699",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Aberdeen Airport",z:"Aberdeen, Schottland",t:"26.03.–27.03.2027",d:"1 Nacht",b:"FR",x:"nur Hotel, ohne Flug",p:32,u:"https://www.lidl-reisen.de/product/AC-432517/details?pId=AC-432517",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Aberdeen City Centre",z:"Aberdeen, Schottland",t:"17.01.–18.01.2027",d:"1 Nacht",b:"FR",x:"nur Hotel, ohne Flug",p:29,u:"https://www.lidl-reisen.de/product/AC-57830/details?pId=AC-57830",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"ibis Aberdeen Centre – Quayside",z:"Aberdeen, Schottland",t:"25.02.–26.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:32,u:"https://www.lidl-reisen.de/product/AC-265600/details?pId=AC-265600",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Hamilton",z:"Hamilton (Glasgow), Schottland",t:"20.12.–21.12.2026",d:"1 Nacht",b:"FR",x:"nur Hotel, ohne Flug",p:33,u:"https://www.lidl-reisen.de/product/AC-131313/details?pId=AC-131313",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Leonardo Inn Hotel Aberdeen Airport",z:"Dyce (Aberdeen), Schottland",t:"26.03.–27.03.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:36,u:"https://www.lidl-reisen.de/product/AC-110968/details?pId=AC-110968",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Mercure Aberdeen Caledonian Hotel",z:"Aberdeen, Schottland",t:"31.01.–01.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:31,u:"https://www.lidl-reisen.de/product/AC-41996/details?pId=AC-41996",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Crowne Plaza Aberdeen Airport",z:"Dyce (Aberdeen), Schottland",t:"14.11.–15.11.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:39,u:"https://www.lidl-reisen.de/product/AC-532194/details?pId=AC-532194",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Copthorne Hotel Aberdeen",z:"Aberdeen, Schottland",t:"28.03.–29.03.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:39,u:"https://www.lidl-reisen.de/product/AC-46347/details?pId=AC-46347",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Dundee",z:"Dundee, Schottland",t:"14.03.–15.03.2027",d:"1 Nacht",b:"FR",x:"nur Hotel, ohne Flug",p:34,u:"https://www.lidl-reisen.de/product/AC-210556/details?pId=AC-210556",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Novotel Edinburgh Park",z:"Edinburgh, Schottland",t:"28.02.–01.03.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:39,u:"https://www.lidl-reisen.de/product/AC-101937/details?pId=AC-101937",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Leonardo Hotel Edinburgh Haymarket",z:"Edinburgh, Schottland",t:"03.02.–04.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:44,u:"https://www.lidl-reisen.de/product/AC-60665/details?pId=AC-60665",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Leonardo Hotel Edinburgh Murrayfield",z:"Edinburgh, Schottland",t:"07.02.–08.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:36,u:"https://www.lidl-reisen.de/product/AC-53743/details?pId=AC-53743",v:"03.12.2026"},
+{y:"hotel",c:"Schottland",s:"Lidl Reisen",h:"Holiday Inn Express Edinburgh – Leith Waterfront",z:"Edinburgh, Schottland",t:"24.01.–25.01.2027",d:"1 Nacht",b:"FR",x:"nur Hotel, ohne Flug",p:35,u:"https://www.lidl-reisen.de/product/AC-36547/details?pId=AC-36547",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Mystays Hiroshima Peace Park",z:"Hiroshima, Japan",t:"05.05.–06.05.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:19,u:"https://www.lidl-reisen.de/product/AC-37926/details?pId=AC-37926",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Mitsui Garden Hotel Kyoto Shijo",z:"Kyoto, Japan",t:"13.01.–14.01.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:28,u:"https://www.lidl-reisen.de/product/AC-232875/details?pId=AC-232875",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Oriental Hotel Hiroshima",z:"Hiroshima, Japan",t:"28.02.–01.03.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:27,u:"https://www.lidl-reisen.de/product/AC-129628/details?pId=AC-129628",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Four Points Flex by Sheraton Kobe Sannomiya",z:"Kobe, Japan",t:"15.02.–16.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:23,u:"https://www.lidl-reisen.de/product/AC-711095/details?pId=AC-711095",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Mercure Nagano Matsushiro Resort & Spa",z:"Nagano, Japan",t:"21.12.–22.12.2026",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:27,u:"https://www.lidl-reisen.de/product/AC-132406/details?pId=AC-132406",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Garner Hotel Osaka Honmachi Midosuji",z:"Osaka, Japan",t:"02.02.–03.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:23,u:"https://www.lidl-reisen.de/product/AC-860629/details?pId=AC-860629",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Holiday Inn & Suites Sapporo Odori Park",z:"Sapporo, Japan",t:"20.05.–21.05.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:32,u:"https://www.lidl-reisen.de/product/AC-129666/details?pId=AC-129666",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Garner Hotel Osaka Honmachi Station",z:"Osaka, Japan",t:"23.02.–24.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:24,u:"https://www.lidl-reisen.de/product/AC-750092/details?pId=AC-750092",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"ANA Crowne Plaza Matsuyama",z:"Matsuyama, Japan",t:"14.03.–15.03.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:34,u:"https://www.lidl-reisen.de/product/AC-132398/details?pId=AC-132398",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Moxy Osaka Shin Umeda",z:"Osaka, Japan",t:"17.02.–18.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:37,u:"https://www.lidl-reisen.de/product/AC-1274353/details?pId=AC-1274353",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"ANA Crowne Plaza Hiroshima",z:"Hiroshima, Japan",t:"31.01.–01.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:35,u:"https://www.lidl-reisen.de/product/AC-104029/details?pId=AC-104029",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Mercure Okinawa Naha",z:"Naha (Okinawa), Japan",t:"23.12.–24.12.2026",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:36,u:"https://www.lidl-reisen.de/product/AC-282924/details?pId=AC-282924",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Grand Mercure Nara Kashihara",z:"Kashihara (Nara), Japan",t:"22.09.–23.09.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:25,u:"https://www.lidl-reisen.de/product/AC-132351/details?pId=AC-132351",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Four Points Flex by Sheraton Osaka Kitahama",z:"Osaka, Japan",t:"01.03.–02.03.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:21,u:"https://www.lidl-reisen.de/product/AC-983569/details?pId=AC-983569",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Omo Kansai Airport by Hoshino Resorts",z:"Izumisano (Osaka), Japan",t:"08.03.–09.03.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:36,u:"https://www.lidl-reisen.de/product/AC-1405739/details?pId=AC-1405739",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"ANA Crowne Plaza Kanazawa",z:"Kanazawa, Japan",t:"11.01.–12.01.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:36,u:"https://www.lidl-reisen.de/product/AC-104031/details?pId=AC-104031",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Super Hotel Osaka Tennoji",z:"Osaka, Japan",t:"14.12.–15.12.2026",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:22,u:"https://www.lidl-reisen.de/product/AC-466563/details?pId=AC-466563",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"ANA Crowne Plaza Sapporo",z:"Sapporo, Japan",t:"14.04.–15.04.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:35,u:"https://www.lidl-reisen.de/product/AC-104040/details?pId=AC-104040",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Agora Kyoto Shijo",z:"Kyoto, Japan",t:"27.01.–28.01.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:28,u:"https://www.lidl-reisen.de/product/AC-1289024/details?pId=AC-1289024",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Agora Kyoto Karasuma",z:"Kyoto, Japan",t:"26.01.–27.01.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:31,u:"https://www.lidl-reisen.de/product/AC-1303018/details?pId=AC-1303018",v:"03.12.2026"},
+{y:"hotel",c:"Japan",s:"Lidl Reisen",h:"Keio Plaza Hotel Sapporo",z:"Sapporo, Japan",t:"13.04.–14.04.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:44,u:"https://www.lidl-reisen.de/product/AC-132508/details?pId=AC-132508",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Hotel Bridge",z:"Seogwipo (Jeju), Südkorea",t:"08.12.–13.12.2026",d:"5 Nächte",b:"OV",x:"nur Hotel, ohne Flug",p:112,u:"https://www.lidl-reisen.de/product/AC-659666/details?pId=AC-659666",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Hotel Skypark Dongdaemun I",z:"Seoul, Südkorea",t:"04.02.–05.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:32,u:"https://www.lidl-reisen.de/product/AC-426900/details?pId=AC-426900",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Phoenix Pyeongchang Hotel",z:"Pyeongchang, Südkorea",t:"21.03.–26.03.2027",d:"5 Nächte",b:"OV",x:"nur Hotel, ohne Flug",p:177,u:"https://www.lidl-reisen.de/product/AC-668302/details?pId=AC-668302",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Hotel Forêt Premier",z:"Busan, Südkorea",t:"09.12.–10.12.2026",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:39,u:"https://www.lidl-reisen.de/product/AC-136996/details?pId=AC-136996",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Skypark Kingstown Dongdaemun",z:"Seoul, Südkorea",t:"03.02.–04.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:36,u:"https://www.lidl-reisen.de/product/AC-561830/details?pId=AC-561830",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Hotel Bareve",z:"Seogwipo (Jeju), Südkorea",t:"19.02.–24.02.2027",d:"5 Nächte",b:"OV",x:"nur Hotel, ohne Flug",p:126,u:"https://www.lidl-reisen.de/product/AC-431316/details?pId=AC-431316",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Best Western Gunsan Hotel",z:"Gunsan, Südkorea",t:"13.12.–18.12.2026",d:"5 Nächte",b:"OV",x:"nur Hotel, ohne Flug",p:165,u:"https://www.lidl-reisen.de/product/AC-413456/details?pId=AC-413456",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Shilla Stay Mapo",z:"Seoul, Südkorea",t:"18.01.–19.01.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:47,u:"https://www.lidl-reisen.de/product/AC-432278/details?pId=AC-432278",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Avani Central Busan Hotel",z:"Busan, Südkorea",t:"18.02.–19.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:49,u:"https://www.lidl-reisen.de/product/AC-1131436/details?pId=AC-1131436",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Hotel Foret Busan Station",z:"Busan, Südkorea",t:"07.12.–08.12.2026",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:34,u:"https://www.lidl-reisen.de/product/AC-431025/details?pId=AC-431025",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Hotel Venue G Seoul",z:"Seoul, Südkorea",t:"07.01.–08.01.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:34,u:"https://www.lidl-reisen.de/product/AC-588603/details?pId=AC-588603",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Hotel Skypark Myeongdong III",z:"Seoul, Südkorea",t:"04.02.–05.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:33,u:"https://www.lidl-reisen.de/product/AC-244144/details?pId=AC-244144",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"ibis Ambassador Suwon Hotel",z:"Suwon, Südkorea",t:"28.02.–01.03.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:50,u:"https://www.lidl-reisen.de/product/AC-187547/details?pId=AC-187547",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Shin Shin Hotel Jeju Ocean",z:"Seogwipo (Jeju), Südkorea",t:"26.12.–31.12.2026",d:"5 Nächte",b:"FR",x:"nur Hotel, ohne Flug",p:75,u:"https://www.lidl-reisen.de/product/AC-431315/details?pId=AC-431315",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"ibis Ambassador Busan City Centre",z:"Busan, Südkorea",t:"24.02.–25.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:25,u:"https://www.lidl-reisen.de/product/AC-261357/details?pId=AC-261357",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Hound Hotel Signature",z:"Busan, Südkorea",t:"24.02.–25.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:34,u:"https://www.lidl-reisen.de/product/AC-1291238/details?pId=AC-1291238",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Phoenix Pyeongchang Condo",z:"Pyeongchang, Südkorea",t:"15.03.–20.03.2027",d:"5 Nächte",b:"OV",x:"nur Hotel, ohne Flug",p:203,u:"https://www.lidl-reisen.de/product/AC-668306/details?pId=AC-668306",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Lee Design Hotel",z:"Yongin, Südkorea",t:"20.04.–21.04.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:34,u:"https://www.lidl-reisen.de/product/AC-494334/details?pId=AC-494334",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Crown Harbor Hotel Busan",z:"Busan, Südkorea",t:"22.12.–23.12.2026",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:43,u:"https://www.lidl-reisen.de/product/AC-509568/details?pId=AC-509568",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Ramada Encore by Wyndham Busan Station",z:"Busan, Südkorea",t:"24.01.–25.01.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:43,u:"https://www.lidl-reisen.de/product/AC-1182086/details?pId=AC-1182086",v:"03.12.2026"},
+{y:"hotel",c:"Südkorea",s:"Lidl Reisen",h:"Hotel Skypark Myeongdong I",z:"Seoul, Südkorea",t:"04.02.–05.02.2027",d:"1 Nacht",b:"OV",x:"nur Hotel, ohne Flug",p:33,u:"https://www.lidl-reisen.de/product/AC-233572/details?pId=AC-233572",v:"03.12.2026"},
+{y:"hotel",c:"Deutschland",s:"Urlaubspiraten",h:"Living Hotel Großer Kurfürst",z:"Berlin, Deutschland",d:"lt. Deal",b:"FR",x:"nur Hotel",p:45,u:"https://www.urlaubspiraten.de/hotels/living-hotel-grosser-kurfuerst-berlin",v:"03.12.2026"},
+{y:"hotel",c:"Österreich",s:"Urlaubspiraten",h:"holidu Ötztal Sölden (Ferienwohnung)",z:"Sölden, Österreich",d:"7 Nächte",b:"FR",x:"nur Unterkunft",p:547,u:"https://www.urlaubspiraten.de/hotels/holidu-oetztal-soelden",v:"03.12.2026"},
+{y:"hotel",c:"Tschechien",s:"Urlaubspiraten",h:"Savoy Westend Hotel (5★)",z:"Karlsbad, Tschechien",d:"2 Nächte",b:"FR",x:"nur Hotel",p:158,u:"https://www.urlaubspiraten.de/hotels/savoy-westend-hotel-karlsbad",v:"03.12.2026"},
+{y:"hotel",c:"Polen",s:"Urlaubspiraten",h:"Gajurta Jurte",z:"Rudnica, Polen",d:"lt. Deal",x:"nur Unterkunft",p:113,u:"https://www.urlaubspiraten.de/hotels/gajurta-jurte-polen",v:"03.12.2026"},
+{y:"hotel",c:"Deutschland",s:"Urlaubspiraten",h:"Bali Therme plus Hotel (Gutschein)",z:"Bad Oeynhausen, Deutschland",d:"lt. Deal",x:"Hotel + Therme",p:89,u:"https://www.urlaubspiraten.de/hotels/bali-therme-plus-hotel-gutschein",v:"03.12.2026"}
+];
+/*DEALS_END*/
+
+const SRC={
+ "Urlaubsguru":{a:"mehreren dt. Flughäfen",t:"flexibel, 04.12.2026–30.09.2027",u:"https://www.urlaubsguru.de/pauschalreisen/",link:"Übersicht",dom:"urlaubsguru.de"},
+ "TUI":{a:"",t:"flexibel, 04.12.2026–04.08.2027",link:"Hotel",dom:"tui.com"},
+ "DERTOUR":{a:"",t:"flexibel, Termin auf der Seite wählen",link:"Reise"},
+ "Urlaubspiraten":{a:"",t:"",link:"Deal"},
+ "Lidl Reisen":{a:"",t:"",link:"Angebot"}
+};
+const PORTALS=[
+ ["Vergleichsportale & Online-Reisebüros",[["ab-in-den-urlaub.de","https://www.ab-in-den-urlaub.de"],["CHECK24 Urlaub","https://urlaub.check24.de"],["Expedia","https://www.expedia.de"],["HolidayCheck","https://www.holidaycheck.de"],["L'TUR","https://www.ltur.com"],["lastminute.de","https://www.lastminute.de"],["Nix-wie-weg","https://www.nix-wie-weg.de/pauschalreisen"],["Opodo","https://www.opodo.de"],["sonnenklar.TV","https://www.sonnenklar.tv"],["weg.de","https://www.weg.de"]]],
+ ["Reiseveranstalter direkt",[["alltours","https://www.alltours.de"],["Bentour","https://www.bentour.de"],["Coral Travel","https://www.coraltravel.de"],["DERTOUR","https://www.dertour.de"],["ITS","https://www.its.de"],["Jahn Reisen","https://www.jahnreisen.de"],["Olimar","https://www.olimar.de"],["schauinsland-reisen","https://www.schauinsland-reisen.de"],["TUI","https://www.tui.com/pauschalreisen/"],["vtours","https://www.vtours.com"]]],
+ ["Discounter-Reisen",[["ADAC Reisen","https://www.adacreisen.de"],["ALDI Reisen","https://www.aldi-reisen.de"],["Kaufland Reisen","https://www.kaufland-reisen.de"],["Lidl Reisen","https://www.lidl-reisen.de"],["Netto Reisen","https://www.netto-reisen.de"],["Penny Reisen","https://www.penny-reisen.de"]]],
+ ["Deal-Seiten",[["mydealz Reisen","https://www.mydealz.de/gruppe/reisen"],["Travelzoo","https://www.travelzoo.com/de/"],["Urlaubsguru","https://www.urlaubsguru.de/pauschalreisen/"],["Urlaubspiraten","https://www.urlaubspiraten.de/pauschalreisen"]]]
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>Math.round(n).toLocaleString("de-DE")+" €";
+const BOARD={OV:"Ohne Verpflegung",AI:"All Inclusive","AI+":"All Inclusive Plus",HP:"Halbpension","HP+":"Halbpension Plus",VP:"Vollpension",FR:"Frühstück",AP:"AP (lt. TUI)"};
+const na='<span class="na">nicht angegeben</span>';
+const now=new Date();
+const today=String(now.getDate()).padStart(2,"0")+"."+String(now.getMonth()+1).padStart(2,"0")+"."+now.getFullYear();
+
+const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+const dFrom=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)),dTo=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+300));
+const MON={jan:0,januar:0,feb:1,februar:1,"mär":2,"märz":2,maerz:2,apr:3,april:3,mai:4,jun:5,juni:5,jul:6,juli:6,aug:7,august:7,sep:8,sept:8,september:8,okt:9,oktober:9,nov:10,november:10,dez:11,dezember:11};
+const dt=(d,m,y)=>new Date(y,m-1,d);
+function parseWhen(t){
+ if(!t)return null;
+ const flex=/flexibel/i.test(t);
+ let m=t.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})?\s*[–-]\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+ if(m){const y2=+m[6];let y1=m[3]?+m[3]:y2;if(!m[3]&&+m[2]>+m[5])y1=y2-1;return{s:dt(+m[1],+m[2],y1),e:dt(+m[4],+m[5],y2),flex}}
+ const ms=[...t.toLowerCase().matchAll(/(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|jan|feb|mär|apr|jun|jul|aug|sept|sep|okt|nov|dez)\.?\s*(\d{4})?/g)];
+ if(ms.length>=2){const yrs=ms.map(x=>x[2]?+x[2]:null);const last=yrs.filter(Boolean).pop()||now.getFullYear()+1;
+  const a=ms[0],b=ms[ms.length-1];const mb=MON[b[1]],ma=MON[a[1]];const yb=b[2]?+b[2]:last;const ya=a[2]?+a[2]:(ma>mb?yb-1:yb);
+  return{s:new Date(ya,ma,1),e:new Date(yb,mb+1,0),flex:true}}
+ return null}
+function parseDays(d,w,y){
+ let m;
+ if(y==="hotel"&&(m=d.match(/(\d+)\s*N(ächte|acht)/)))return[+m[1]+1,+m[1]+1];
+ if((m=d.match(/(\d+)\s*[–-]\s*(\d+)\s*Tage/)))return[+m[1],+m[2]];
+ if((m=d.match(/(\d+)\s*Tage/)))return[+m[1],+m[1]];
+ if(/1 Woche/.test(d))return[8,8];
+ if(/Kurztrip/.test(d))return[2,4];
+ if((m=d.match(/(\d+)\s*Nächte/)))return[+m[1]+1,+m[1]+1];
+ if(w&&!w.flex){const n=Math.round((w.e-w.s)/864e5)+1;return[n,n]}
+ return null}
+const fmt=x=>String(x.getDate()).padStart(2,"0")+"."+String(x.getMonth()+1).padStart(2,"0")+"."+x.getFullYear();
+
+const D=DEALS.map(d=>{const S=SRC[d.s]||{};
+ const pp=d.p!=null?d.p:d.g/2, y=d.y||"pauschal";
+ let go,goT;
+ if(d.k&&/^\d+\/\d+$/.test(d.k)){const [aid,rid]=d.k.split("/");go=`https://buchen.urlaubsguru.de/offer?ibe=package&adult=2&ddate=${dFrom}&rdate=${dTo}&rid=${rid}&aid=${aid}&trans=1`;goT="Zum Hotel"}
+ else if(d.u&&S.link!=="Übersicht"){go=d.u;goT="Zum Angebot"}
+ const t=d.t||S.t||"",w=parseWhen(t),c=d.c||d.z.split(",").pop().trim();
+ const nm=y==="hotel"&&(d.d||"").match(/(\d+)\s*N(ächte|acht)/),nights=nm?+nm[1]:0;
+ return {...d,y,pp,go,goT,c,t,a:d.a||S.a||"",w,nights,ppn:nights?pp/nights:0,days:parseDays(d.d||"",w,y),
+  we:false,cat:/Japan|Südkorea/.test(c)?"jk":(c==="Schottland"?"sc":(c==="England"?"en":"")),r:+d.r||0,fresh:d.v===today}})
+ .filter(d=>d.go);
+D.forEach(d=>{d.sh=d.y==="pauschal"&&!!d.days&&d.days[0]>=2&&d.days[0]<=4;d.we=false;if(!d.w||d.w.flex){d.we=true;return}for(let x=new Date(d.w.s);x<=d.w.e;x=new Date(+x+864e5)){const g=x.getDay();if(g===0||g===6){d.we=true;break}}});
+const isT=(d,t)=>t==="wochenende"?d.sh:d.y===t;
+
+const stale=STAND!==today,nStale=D.filter(d=>!d.fresh).length;
+$("status").className="status"+(stale?" old":"");
+$("status").textContent=stale?`Achtung: Stand ${STAND} – heute noch nicht aktualisiert, Preise können veraltet sein.`
+ :`${D.length} Angebote · heute (${today}) aktualisiert`+(nStale?` · ${nStale} nicht neu geprüft`:"");
+$("foot").textContent=`Datenstand ${STAND}. Quellen: ${[...new Set(D.map(d=>d.s))].join(", ")}. Keine Gewähr – verbindlich ist der Preis auf der Buchungsseite.`;
+
+const SCN={
+ beach:`<rect width="320" height="150" fill="url(#skyDay)"/><circle cx="262" cy="34" r="18" fill="#fff3b0"/><circle cx="262" cy="34" r="28" fill="#fff3b0" opacity=".25"/><path d="M0 78 H320 V112 H0Z" fill="url(#seaG)"/><path d="M20 90 q10 -4 20 0 M120 98 q10 -4 20 0 M220 88 q10 -4 20 0" stroke="#bff3f7" stroke-width="2" fill="none"/><path d="M0 108 Q160 92 320 110 V150 H0Z" fill="#f3d89c"/><path d="M0 120 Q160 106 320 124 V150 H0Z" fill="#e8c57f"/><use href="#palm" x="44" y="130"/><use href="#umb" x="210" y="128"/>`,
+ desert:`<rect width="320" height="150" fill="url(#skyWarm)"/><circle cx="80" cy="44" r="20" fill="#fff1c9"/><path d="M0 84 H320 V104 H0Z" fill="#1aa3b0"/><path d="M170 100 L215 52 L260 100Z" fill="#d79a4f"/><path d="M215 52 L260 100 H230Z" fill="#b97a35"/><path d="M0 104 Q90 84 180 104 T320 102 V150 H0Z" fill="#e9b86a"/><path d="M0 124 Q120 104 230 126 T320 122 V150 H0Z" fill="#d9a453"/><use href="#palm" x="40" y="132"/>`,
+ gulf:`<rect width="320" height="150" fill="url(#skyWarm)"/><circle cx="250" cy="40" r="18" fill="#fff1c9"/><g fill="#5b4a7a"><rect x="40" y="70" width="18" height="52"/><rect x="62" y="56" width="14" height="66"/><path d="M118 122 V40 L124 14 L130 40 V122Z"/><rect x="86" y="78" width="22" height="44"/><rect x="140" y="64" width="18" height="58"/><path d="M168 122 V58 Q180 46 192 58 V122Z"/><rect x="200" y="80" width="20" height="42"/></g><g fill="#ffe7a8" opacity=".8"><rect x="66" y="64" width="3" height="3"/><rect x="66" y="74" width="3" height="3"/><rect x="144" y="72" width="3" height="3"/><rect x="92" y="86" width="3" height="3"/></g><path d="M0 118 H320 V150 H0Z" fill="#1d93a3"/><path d="M0 130 Q160 122 320 132 V150 H0Z" fill="#e9c27e"/>`,
+ tropic:`<rect width="320" height="150" fill="url(#skyDay)"/><path d="M0 70 H320 V150 H0Z" fill="url(#lagoon)"/><ellipse cx="96" cy="98" rx="70" ry="14" fill="#f5e2ad"/><use href="#palm" x="80" y="98"/><use href="#palm" x="112" y="100"/><g fill="#8a5a30"><path d="M200 96 h70 v-6 l-35 -18 l-35 18z" fill="#c98b4d"/><rect x="205" y="96" width="4" height="22"/><rect x="262" y="96" width="4" height="22"/><rect x="232" y="96" width="4" height="22"/></g><path d="M10 130 q12 -4 24 0 M150 124 q12 -4 24 0 M260 136 q12 -4 24 0" stroke="#d6fffa" stroke-width="2" fill="none"/>`,
+ city:`<rect width="320" height="150" fill="url(#skyDusk)"/><circle cx="240" cy="50" r="16" fill="#ffd2a8" opacity=".9"/><g fill="#1d1f45"><rect x="10" y="70" width="34" height="80"/><rect x="48" y="40" width="26" height="110"/><path d="M84 150 V58 L98 30 L112 58 V150Z"/><rect x="118" y="80" width="30" height="70"/><rect x="152" y="54" width="22" height="96"/><rect x="178" y="88" width="40" height="62"/><rect x="222" y="66" width="26" height="84"/><rect x="252" y="96" width="30" height="54"/><rect x="286" y="76" width="30" height="74"/></g><g fill="#ffd77a"><rect x="54" y="50" width="4" height="4"/><rect x="64" y="62" width="4" height="4"/><rect x="54" y="82" width="4" height="4"/><rect x="158" y="66" width="4" height="4"/><rect x="164" y="88" width="4" height="4"/><rect x="228" y="80" width="4" height="4"/><rect x="18" y="84" width="4" height="4"/><rect x="292" y="90" width="4" height="4"/><rect x="124" y="94" width="4" height="4"/></g>`,
+ snow:`<rect width="320" height="150" fill="url(#skyNight)"/><path d="M-20 60 Q80 20 170 50 T340 30" stroke="url(#aur)" stroke-width="22" fill="none"/><g fill="#fff"><circle cx="40" cy="20" r="1.5"/><circle cx="120" cy="14" r="1.2"/><circle cx="230" cy="18" r="1.5"/><circle cx="290" cy="40" r="1.2"/></g><path d="M0 104 Q100 76 200 100 T320 92 V150 H0Z" fill="#e8f1ff"/><path d="M0 124 Q140 104 320 126 V150 H0Z" fill="#cfe0f7"/><g fill="#13402e"><path d="M40 112 l12 -34 l12 34z"/><path d="M66 116 l10 -28 l10 28z"/><path d="M262 108 l12 -34 l12 34z"/></g><path d="M150 112 h40 v-18 l-20 -14 l-20 14z" fill="#7a3f22"/><rect x="164" y="98" width="10" height="8" fill="#ffc35a"/>`,
+ ship:`<rect width="320" height="150" fill="url(#skyDay)"/><circle cx="60" cy="36" r="16" fill="#fff3b0"/><path d="M0 98 H320 V150 H0Z" fill="url(#seaG)"/><path d="M90 98 L100 118 H250 L266 98Z" fill="#fff"/><path d="M100 118 H250 L254 112 H96Z" fill="#1f3c6b"/><rect x="114" y="82" width="132" height="16" rx="2" fill="#f4f7fb"/><rect x="132" y="68" width="96" height="14" rx="2" fill="#eef3f9"/><rect x="200" y="52" width="14" height="16" fill="#ff5a4e"/><g fill="#4b7bb8"><rect x="120" y="88" width="120" height="3"/><rect x="138" y="73" width="84" height="3"/></g><path d="M30 130 q12 -4 24 0 M260 136 q12 -4 24 0" stroke="#bff3f7" stroke-width="2" fill="none"/>`,
+ plane:`<rect width="320" height="150" fill="url(#skyDay)"/><g fill="#fff" opacity=".85"><ellipse cx="70" cy="110" rx="46" ry="12"/><ellipse cx="250" cy="120" rx="60" ry="14"/><ellipse cx="200" cy="40" rx="34" ry="9"/></g><g transform="translate(160 70) rotate(-12)"><path d="M-70 0 Q-60 -9 50 -7 Q72 -6 78 0 Q72 6 50 7 Q-60 9 -70 0Z" fill="#f4f7fb"/><path d="M-10 -5 L-30 -48 L-16 -48 L22 -5Z M-10 5 L-30 48 L-16 48 L22 5Z" fill="#d93b30"/><path d="M-62 -3 L-74 -26 L-64 -26 L-48 -4Z" fill="#d93b30"/><g fill="#7aa6c9"><circle cx="40" cy="-2" r="2"/><circle cx="30" cy="-2" r="2"/><circle cx="20" cy="-2" r="2"/><circle cx="10" cy="-2" r="2"/><circle cx="0" cy="-2" r="2"/><circle cx="-10" cy="-2" r="2"/></g></g>`,
+ green:`<rect width="320" height="150" fill="url(#skyDay)"/><path d="M0 90 L60 40 L120 84 L190 30 L260 80 L320 50 V150 H0Z" fill="#3f8f5a"/><path d="M0 112 Q80 80 160 108 T320 100 V150 H0Z" fill="#2c6e42"/><path d="M0 132 Q160 116 320 134 V150 H0Z" fill="#1f5432"/><use href="#palm" x="250" y="146"/><path d="M0 78 H320" stroke="#fff" stroke-opacity=".35" stroke-width="8"/>`
+};
+const hsh=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x};
+const PH=[
+ [/Barcelona/,"barcelona","Barcelona"],[/Zagreb/,"zagreb","Zagreb"],
+ [/Budapest/,"budapest","Budapest"],[/\bRom\b/,"rom","Rom"],[/Lissabon/,"lissabon","Lissabon"],[/Wien/,"wien","Wien (Palmenhaus Schönbrunn)"],[/Athen/,"athen","Athen"],[/Bangkok/,"bangkok","Bangkok"],
+ [/Manchester/,"manchester","Manchester"],[/Liverpool/,"liverpool","Liverpool"],[/Birmingham/,"birmingham","Birmingham"],[/Bristol/,"bristol","Bristol"],[/Newcastle/,"newcastle","Newcastle"],
+ [/Osaka/,"osaka","Osaka"],[/Fukuoka/,"fukuoka","Fukuoka"],[/Toronto|Kanada/,"toronto","Toronto"],[/Mumbai/,"mumbai","Mumbai"],[/Bangalore/,"bangalore","Bangalore"],[/Kuala Lumpur|Malaysia/,"kl","Kuala Lumpur"],
+ [/Kap Verde|Boavista/,"kapverde","Kap Verde"],[/Karlsbad/,"karlsbad","Karlsbad"],[/Polen/,"polen","Symbolfoto Polen (Tatra)"],[/Sölden/,"polen","Symbolfoto Berge"],[/^Berlin/,"berlin","Berlin"],
+ [/Kreuzfahrt|Hongkong/,"hongkong","Hongkong"],[/Seoul/,"seoul","Seoul, Südkorea"],[/Südkorea/,"seoul","Symbolfoto Südkorea (Seoul)"],[/Yokohama/,"yokohama","Yokohama"],[/Tokio|Narita|Haneda/,["tokio","tokio2"],"Tokio"],[/Japan/,"fuji","Symbolfoto Japan (Fuji)"],[/London/,"london","London"],[/Edinburgh/,"edinburgh","Edinburgh"],[/Glasgow/,"glasgow","Glasgow"],[/Aviemore|Inverness/,"highlands","Schottische Highlands"],[/Schottland/,"highlands","Symbolfoto Schottland (Highlands)"],[/Lappland|Finnland/,"lappland","Lappland"],[/Namibia/,null,""],[/Paris/,"paris","Paris"],[/New York/,"newyork","New York"],
+ [/Abu Dhabi/,"abudhabi","Abu Dhabi"],[/Dubai|VAE/,"dubai","Dubai"],[/Ägypten|Rotes Meer|Hurghada/,"egypt","Hurghada, Rotes Meer"],
+ [/Costa Rica/,"costarica","Costa Rica"],[/Vietnam|Indochina/,"vietnam","Ha-Long-Bucht, Vietnam"],[/Singapur|Bali/,"bali","Bali"],
+ [/Malediven/,"malediven","Malediven"],[/Punta Cana|Dominikan|Dom\. Republik/,"puntacana","Punta Cana"],[/Mexiko|Cancún/,"cancun","Cancún"],
+ [/Sansibar/,"sansibar","Sansibar"],[/Thailand|Phuket|Khao Lak/,"phuket","Phuket"],[/Madeira/,"madeira","Madeira"],[/Sardinien/,"sardinien","Sardinien"],
+ [/Ibiza/,"ibiza","Ibiza"],[/Málaga|Costa del Sol/,"malaga","Málaga"],[/Teneriffa/,"teneriffa","Teneriffa"],[/Gran Canaria/,"grancanaria","Gran Canaria"],
+ [/Fuerteventura/,"fuerte","Fuerteventura"],[/Kanaren/,"teneriffa","Teneriffa (Kanaren)"],[/Mallorca|Costa de la Calma/,["mallorca","mallorca2"],"Mallorca"],
+ [/Kreta/,["kreta","kreta2"],"Kreta"],[/Rhodos/,"rhodos","Rhodos"],[/Korfu/,"korfu","Korfu"],[/Zypern/,"zypern","Zypern"],
+ [/Kos,/,"kreta2","Symbolfoto Griechenland"],[/Griechenland/,"kreta","Kreta, Griechenland"],
+ [/Izmir|Kusadasi/,"side","Symbolfoto Türkei (Side)"],[/Side|Alanya|Türk|Antalya|Belek|Lara/,["turkei","side"],"Türkische Riviera"]
+];
+const photo=d=>{if(d.f)return{f:d.f,c:d.fc||(d.z||"").split(",")[0]};const s=d.z+" "+d.h;const m=PH.find(([r])=>r.test(s));if(!m||!m[1])return null;const f=Array.isArray(m[1])?m[1][hsh(d.h||d.z)%m[1].length]:m[1];return{f,c:m[2]}};
+const scene=d=>{const s=(d.z+" "+d.h+" "+d.x);
+ if(d.y==="flug")return"plane";
+ if(d.y==="hotel"&&!/Strand|Beach/.test(s))return"city";
+ if(/Kreuzfahrt/.test(s))return"ship";
+ if(/Budapest|Wien|Rom,|Porto|Prag|Paris|Athen/.test(s))return"city";
+ if(/Lappland|Finnland/.test(s))return"snow";
+ if(/Paris|New York/.test(s))return"city";
+ if(/Dubai|Abu Dhabi|VAE/.test(s))return"gulf";
+ if(/Ägypten|Rotes Meer|Hurghada/.test(s))return"desert";
+ if(/Costa Rica|Vietnam|Indochina/.test(s))return"green";
+ if(/Malediven|Bali|Punta Cana|Dom\. Republik|Dominikan|Mexiko|Sansibar|Thailand|Singapur|Kap Verde/.test(s))return"tropic";
+ return"beach"};
+const img=(d,cls)=>{const P=photo(d);return P?`<img src="img/${P.f}.jpg" alt="Foto: ${esc(P.c)}" loading="lazy">`:`<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g>${SCN[scene(d)]}</g></svg>`};
+const daysTxt=d=>d.nn?`${d.nn} ${d.nn>1?"Nächte":"Nacht"} (hochgerechnet)`:d.days?(d.days[0]===d.days[1]?`${d.days[0]} Tage`:`${d.days[0]}–${d.days[1]} Tage`):(d.d||"");
+const dkey=d=>d.y==="flug"&&d.o?["flug",d.o,d.dst,d.cab].join("|"):[d.y,d.s,d.u||d.k||"",d.h].join("|"),gcount=l=>new Set(l.map(dkey)).size;
+const fmtS=x=>String(x.getDate()).padStart(2,"0")+"."+String(x.getMonth()+1).padStart(2,"0")+".";
+const whenTxt=d=>(d.est?"Preisbeispiel vom ":"")+whenRaw(d);
+const whenRaw=d=>d.w&&d.w.flex&&/flexibel/.test(d.t)?"flexibel bis "+fmt(d.w.e):(d.t&&!/^flexibel/.test(d.t)?d.t:"Termin flexibel");
+const mealTxt=d=>d.y==="flug"?(d.x||d.s):(d.b?(BOARD[d.b]||d.b):"Verpflegung k. A.");
+
+let st={};try{st=JSON.parse(localStorage.getItem("pr4")||"{}")}catch(e){}
+const NEARC=new Set(["FRA","HHN","LUX","SCN","CGN","DUS","FKB"]),NEARR=/\b(FRA|HHN|LUX|SCN|CGN|DUS|FKB)\b|Frankfurt|Hahn|Luxemb|Saarbr|Köln|Düsseldorf|Karlsruhe/;
+const nearOK=d=>d.y==="hotel"?true:d.y==="flug"?(d.o?NEARC.has(d.o):NEARR.test(d.a||"")):(!d.a||/mehreren|nicht angegeben/.test(d.a)||NEARR.test(d.a));
+let srt=st.srt||"p",typ=st.typ||"pauschal",tab=st.tab||"all",view=st.view||"1",dmode=st.dmode||"any";const off=new Set(st.off||[]);
+if(st.pers)$("pers").value=st.pers;if(st.dur)$("dur").value=st.dur;if(st.max)$("max").value=st.max;if(st.dfrom)$("dfrom").value=st.dfrom;if(st.dto)$("dto").value=st.dto;if(st.buf!=null)$("buf").value=st.buf;$("q").value=st.q||"";$("sort").value=srt;if(st.near===false)$("near").checked=false;if(st.weo)$("weo").checked=true;
+
+const city=d=>(d.z||"").split(",")[0].trim();
+const tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+function flightLink(d,P,uf,ut,dmin){
+ let s,e;const DAY=864e5;
+ if(uf&&ut){s=uf;e=ut}
+ else if(d.w&&!d.w.flex){s=d.w.s;e=d.w.e}
+ else{s=d.w?new Date(Math.max(+d.w.s,+tomorrow)):new Date(+tomorrow+29*DAY);if(uf)s=uf;const len=(dmin||14)-1;e=new Date(+s+len*DAY);if(d.w&&e>d.w.e&&!ut)e=d.w.e;if(ut)e=ut}
+ const u=`https://www.kayak.de/flights/${d.o}-${d.dst}/${iso(s)}/${iso(e)}${d.cab==="business"?"/business":""}${P>1?`/${P}adults`:""}?sort=price_a`;
+ const f=x=>String(x.getDate()).padStart(2,"0")+"."+String(x.getMonth()+1).padStart(2,"0")+".";
+ return{u,t:`Flüge ${f(s)}–${f(e)} zeigen`}}
+function matchDate(d,from,to){
+ if(!from&&!to)return true;
+ const w=d.w;if(!w)return false;
+ if(!w.flex){return(!from||w.s>=from)&&(!to||w.e<=to)}
+ return(!from||w.e>=from)&&(!to||w.s<=to)}
+function render(){
+ const P=+$("pers").value||2,dur=$("dur").value,m=+$("max").value,lim=m>=7000?Infinity:m,q=$("q").value.trim().toLowerCase();
+ const buf=+$("buf").value||0,DAY=864e5;
+ const uf=dmode==="exact"&&$("dfrom").value?new Date($("dfrom").value+"T00:00"):null,ut=dmode==="exact"&&$("dto").value?new Date($("dto").value+"T23:59"):null;
+ const from=uf?new Date(uf-buf*DAY):null,to=ut?new Date(+ut+buf*DAY):null;
+ try{localStorage.setItem("pr4",JSON.stringify({weo:$("weo").checked,near:$("near").checked,srt,typ,tab,view,dmode,pers:P,dur,max:m,q:$("q").value,dfrom:$("dfrom").value,dto:$("dto").value,buf,off:[...off]}))}catch(e){}
+ $("maxv").textContent=lim===Infinity?"egal":eur(m);
+ $("dates").hidden=dmode!=="exact";
+ document.querySelectorAll("#dmode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===dmode));
+ document.querySelectorAll(".views button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+ const [dmin,dmax]=dur?dur.split("-").map(Number):[0,0];
+ const HN=dur?Math.max(1,dmin-1):0;
+ const price=d=>d.y==="hotel"&&HN&&d.ppn?d.ppn*HN:d.pp;
+ const rooms=Math.ceil(P/2);
+ const tot=d=>d.y==="hotel"?price(d)*2*rooms:price(d)*P;
+ const nr=$("near").checked,weo=$("weo").checked;
+ const base=d=>(!nr||nearOK(d))&&(!weo||d.we)&&(!dur||(d.y==="hotel"?d.ppn>0:(d.days&&d.days[1]>=dmin&&d.days[0]<=dmax)))&&matchDate(d,from,to)&&tot(d)<=lim&&(!q||(d.h+" "+d.z+" "+d.s+" "+(d.x||"")).toLowerCase().includes(q));
+ const ok=d=>!off.has(d.c)&&base(d);
+ document.querySelectorAll("#types button").forEach(b=>{b.setAttribute("aria-selected",b.dataset.y===typ);b.querySelector("small").textContent=gcount(D.filter(d=>isT(d,b.dataset.y)&&ok(d)))+" Angebote"});
+ const DT=D.filter(d=>isT(d,typ));
+ document.querySelectorAll("#dest button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.t===tab);b.querySelector("small").textContent=gcount(DT.filter(d=>(b.dataset.t==="all"||d.cat===b.dataset.t)&&ok(d)))});
+ const inTab=DT.filter(d=>tab==="all"||d.cat===tab);
+ const cs=[...new Set(inTab.map(d=>d.c))].sort((a,b)=>a.localeCompare(b,"de"));
+ $("chips").innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${!off.has(c)}">${esc(c)}</button>`).join("");
+ const L0=inTab.filter(d=>!off.has(d.c)&&base(d)).map(d=>{if(d.y==="flug"&&d.o){const fl=flightLink(d,P,uf,ut,dmin);d={...d,go:fl.u,goT:fl.t}}const est=d.y==="hotel"&&HN&&d.ppn;return{...d,est:!!est,nn:est?HN:0,ppx:tot(d)/P,tp:tot(d),rm:d.y==="hotel"&&P!==2}});
+ const GM=new Map();L0.forEach(d=>{const k=dkey(d);if(!GM.has(k))GM.set(k,[]);GM.get(k).push(d)});
+ const L=[...GM.values()].map(a=>{a.sort((x,y)=>x.tp-y.tp);const r={...a[0],n:a.length};if(a.length>1){r.lo=a[0].ppx;r.hi=Math.max(...a.map(x=>x.ppx));const fx=a.filter(x=>x.w&&!x.w.flex);if(fx.length){const s0=new Date(Math.min(...fx.map(x=>+x.w.s))),e0=new Date(Math.max(...fx.map(x=>+x.w.e)));r.span=fmtS(s0)+(s0.getFullYear()!==e0.getFullYear()?s0.getFullYear():"")+"–"+fmt(e0)}}return r}).sort((a,b)=>srt==="city"?(city(a).localeCompare(city(b),"de")||a.tp-b.tp):srt==="land"?(a.c.localeCompare(b.c,"de")||city(a).localeCompare(city(b),"de")||a.tp-b.tp):(a.tp-b.tp||b.r-a.r));
+ const top=srt==="p";
+ const gk=d=>srt==="city"?city(d):d.c,gh=(d,i,tag)=>top||(i&&gk(L[i-1])===gk(d))?"":tag(esc(srt==="city"?city(d)+" · "+d.c:d.c));
+ const nf=weo+(P!==2)+!!dur+(dmode==="exact"&&!!(from||to))+(lim!==Infinity)+!!q+cs.filter(c=>off.has(c)).length;
+ $("fcount").hidden=!nf;$("fcount").textContent=nf;
+ $("fsum").textContent=`${P} ${P>1?"Personen":"Person"} · ${dur?$("dur").selectedOptions[0].text:"jede Dauer"} · ${dmode==="exact"&&(uf||ut)?(uf?fmt(uf):"…")+" – "+(ut?fmt(ut):"…")+(buf?` (± ${buf} T.)`:""):"jedes Datum"}`;
+ $("fnote").textContent=(typ==="hotel"?`Hotelpreise gelten pro Doppelzimmer (2 Personen)${P!==2?` – bei ${P} ${P>1?"Personen":"Person"} werden ${rooms} ${rooms>1?"Zimmer":"Zimmer"} gerechnet`:""}. `:"")+((typ==="pauschal"||typ==="wochenende")&&P===1?"Pauschalpreise gelten bei 2 Personen im Doppelzimmer – allein kommt meist ein Einzelzimmer-Zuschlag dazu. ":"")+(typ==="wochenende"?"Kurztrips: Reisen mit Flug und Hotel für 2–4 Tage. Nur Wochenend-Termine: im Filter „Nur Termine übers Wochenende“ anhaken. ":"")+(typ==="hotel"&&dur?`Hotels: Preis pro Nacht × ${HN} ${HN>1?"Nächte":"Nacht"} hochgerechnet (Beispiel-Termin des Portals). Der echte Preis hängt vom Datum ab. `:"")+((dur||(dmode==="exact"&&(from||to)))?"Angebote ohne feste Dauer bzw. ohne Termin werden bei aktivem Dauer- oder Datumsfilter ausgeblendet. Bei „flexibel“ zählt der buchbare Zeitraum.":"");
+ $("count").textContent=`${L.length} von ${gcount(inTab)} Angeboten · ${srt==="p"?"günstigstes zuerst":srt==="city"?"nach Stadt":"nach Land"}`;
+ if(!L.length){$("out").innerHTML=`<div class="empty">Keine Treffer. Filter lockern oder Länder wieder einblenden.</div>`;return}
+ const ppl=`für ${P}`;
+ const gl=d=>d.n>1?`Angebot von ${eur(d.lo)} bis ${eur(d.hi)} p. P. · ${d.n} Termine`:"";
+ const cheap=d=>d.n>1?`Am billigsten: ${whenTxt(d)}${d.a&&d.y!=="hotel"?" ab "+d.a:""}`:"";
+ const cheap1=d=>d.n>1?"":(d.w&&!d.w.flex?`Günstigster Zeitraum: ${whenRaw(d)}`:(d.y==="hotel"&&!d.w?"Günstigster Zeitraum: Datum beim Anbieter wählen – der Preis gilt für den günstigsten Termin":`Günstigster Zeitraum: ${whenRaw(d)} – der „ab“-Preis gilt für den günstigsten Termin darin`));
+ const stale=d=>d.fresh?"":` <span class="stale">· nicht neu geprüft</span>`;
+ if(view==="1"){
+  $("out").innerHTML=`<ol class="v1">${L.map((d,i)=>gh(d,i,t=>`<li class="gh">${t}</li>`)+`<li class="${i||!top?"":"top"}"><a class="row" href="${esc(d.go)}" target="_blank" rel="noopener">
+   <span class="rk">${i+1}</span><span class="th">${img(d)}</span>
+   <span class="tx"><span class="tt">${esc(d.h||d.z)}</span>${i||!top?"":'<span class="badge">Günstigstes</span>'}<br><span class="pl">${esc(d.z)} · ${esc(d.s)}</span>
+    <span class="meta"><span>${esc(daysTxt(d))}</span>${d.n>1?`<span class="wr">Zeitraum ${esc(d.span||whenRaw(d))}</span>`:`<span>${esc(whenTxt(d))}</span>`}<span>${esc(mealTxt(d))}</span>${d.a&&d.y!=="hotel"&&d.n<2?`<span class="wr">ab ${esc(d.a)}</span>`:""}</span>${d.n>1?`<span class="grpi"><b>${esc(gl(d))}</b><br>${esc(cheap(d))}</span>`:`<span class="grpi">${esc(cheap1(d))}</span>`}${stale(d)}</span>
+   <span class="pr"><span><span class="price">${eur(d.tp)}</span><br><span class="pp">${ppl} · ${eur(d.ppx)} p. P.${d.est?" · ≈ "+eur(d.ppn*2)+" pro Zimmer/Nacht":""}</span></span><span class="go">${esc(d.goT||"Zum Angebot")} ›</span></span>
+  </a></li>`).join("")}</ol>`}
+ else if(view==="2"){
+  $("out").innerHTML=`<ul class="v2">${L.map((d,i)=>gh(d,i,t=>`<li class="gh">${t}</li>`)+`<li class="${i||!top?"":"top"}"><a class="tile" href="${esc(d.go)}" target="_blank" rel="noopener">
+   <span class="ph">${img(d)}<span class="rk">${i+1}.</span><span class="pb"><span class="price">${eur(d.tp)}</span><small>${ppl} · ${eur(d.ppx)} p. P.${d.est?" · ≈ "+eur(d.ppn*2)+" pro Zimmer/Nacht":""}</small></span></span>
+   <span class="tb"><span class="tt">${esc(d.h||d.z)}</span><span class="pl">${esc(d.z)}</span><span class="meta">${esc(daysTxt(d))} · ${d.n>1?"Zeitraum "+esc(d.span||whenRaw(d)):esc(whenTxt(d))}${stale(d)}</span>${d.n>1?`<span class="grpi"><b>${esc(gl(d))}</b><br>${esc(cheap(d))}</span>`:`<span class="grpi">${esc(cheap1(d))}</span>`}</span>
+  </a></li>`).join("")}</ul>`}
+ else{
+  $("out").innerHTML=`<div class="v3wrap"><table class="v3"><thead><tr><th>#</th><th>Angebot</th><th>Termin</th><th>Dauer</th><th>${typ==="flug"?"Airline":"Verpflegung"}</th><th class="num">p. P.</th><th class="num">Gesamt ${ppl}</th><th></th></tr></thead><tbody>${L.map((d,i)=>gh(d,i,t=>`<tr class="gh"><td colspan="9">${t}</td></tr>`)+`<tr class="${i||!top?"":"top"}">
+   <td class="rk">${i+1}</td>
+   <td class="c-tt"><div class="tt">${esc(d.h||d.z)}</div><div class="pl">${esc(d.z)} · ${esc(d.s)}${stale(d)}</div></td>
+   <td class="c-t">${d.n>1?`${esc(d.span||whenRaw(d))}<div class="grpi">${esc(d.n+" Termine · "+eur(d.lo)+"–"+eur(d.hi)+" p. P.")}<br>${esc(cheap(d))}</div>`:esc(whenTxt(d))}</td><td class="c-d nowrap">${esc(daysTxt(d))}</td><td class="c-b">${esc(mealTxt(d))}</td>
+   <td class="c-pp num nowrap">${eur(d.ppx)}</td>
+   <td class="c-pr num"><span class="price">${eur(d.tp)}</span></td>
+   <td class="c-me">${esc(daysTxt(d))} · ${d.n>1?esc(gl(d)+" · "+cheap(d)):esc(whenTxt(d))+" · "+eur(d.ppx)+" p. P."}</td>
+   <td class="c-ln"><a class="lnk" href="${esc(d.go)}" target="_blank" rel="noopener">${d.y==="flug"?"Flüge ›":"Öffnen ›"}</a></td>
+  </tr>`).join("")}</tbody></table></div>`}
+}
+$("pg").innerHTML=PORTALS.map(([g,it])=>`<div class="grp"><h3>${esc(g)}</h3><div class="portals">${it.map(([n,u])=>`<a class="pt" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(n)}</b><i>${esc(new URL(u).hostname.replace("www.",""))} ›</i></a>`).join("")}</div></div>`).join("");
+$("types").addEventListener("click",e=>{const b=e.target.closest("button");if(b){typ=b.dataset.y;render()}});
+$("dest").addEventListener("click",e=>{const b=e.target.closest("button");if(b){tab=b.dataset.t;render()}});
+$("dmode").addEventListener("click",e=>{const b=e.target.closest("button");if(b){dmode=b.dataset.m;render()}});
+document.querySelector(".views").addEventListener("click",e=>{const b=e.target.closest("button");if(b){view=b.dataset.v;render()}});
+$("fbtn").addEventListener("click",()=>{const p=$("fpanel");p.hidden=!p.hidden;$("fbtn").setAttribute("aria-expanded",!p.hidden)});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;off.has(c)?off.delete(c):off.add(c);render()});
+$("lall").addEventListener("click",()=>{off.clear();render()});
+$("lnone").addEventListener("click",()=>{D.filter(d=>isT(d,typ)&&(tab==="all"||d.cat===tab)).forEach(d=>off.add(d.c));render()});
+["pers","dur","max","q","dfrom","dto","buf","near","weo"].forEach(id=>$(id).addEventListener("input",render));
+$("sort").addEventListener("change",()=>{srt=$("sort").value;render()});
+render();
+}
+</script>
+</body>
+</html>
