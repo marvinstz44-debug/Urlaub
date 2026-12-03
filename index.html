@@ -89,6 +89,7 @@ li.gh,tr.gh td{list-style:none;grid-column:1/-1;font-weight:700;font-size:15px;c
 .views button{border:0;background:none;border-radius:7px;min-height:36px;padding:0 12px;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
 .views button[aria-pressed=true]{background:var(--sea);color:#fff}
 .nph{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-height:90px;background:linear-gradient(135deg,#f9c6d9,#e98bb0 55%,#b8336a);color:#fff;text-align:center;padding:6px;box-sizing:border-box}.nph b{font-family:"Playfair Display",serif;font-style:italic;font-size:1.05em;line-height:1.15}.nph i{font-style:normal;font-size:.72em;opacity:.9;margin-top:2px}
+.aptbar{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:8px 14px;background:var(--card);border:1.5px solid var(--chip);border-radius:999px}.aptbar label{font-weight:700;color:var(--sea);white-space:nowrap;font-size:.92em}.aptbar select{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);padding:4px 0}
 .more{display:block;margin:18px auto 6px;padding:12px 22px;border:0;border-radius:999px;background:var(--sea);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .empty{padding:30px;text-align:center;background:var(--card);border-radius:14px;color:var(--mute)}
 .na{color:var(--mute);font-style:italic}
@@ -216,6 +217,8 @@ footer,.alt{border-top:2px dotted light-dark(#f0b8cb,#6b3349)}
   <button data-t="en">England<small></small></button>
  </div>
 
+ <div class="aptbar"><label for="apt">✈ Abflug ab</label><select id="apt"><option value="">Alle in meiner Nähe</option><option value="FRA">Frankfurt (FRA)</option><option value="HHN">Frankfurt-Hahn (HHN)</option><option value="LUX">Luxemburg (LUX)</option><option value="SCN">Saarbrücken (SCN)</option><option value="CGN">Köln/Bonn (CGN)</option><option value="DUS">Düsseldorf (DUS)</option><option value="FKB">Karlsruhe/Baden-Baden (FKB)</option></select></div>
+
  <div class="fbar">
   <button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filter <span class="dot" id="fcount" hidden></span></button>
   <span class="count" id="fsum"></span>
@@ -235,7 +238,6 @@ footer,.alt{border-top:2px dotted light-dark(#f0b8cb,#6b3349)}
    <div><label for="max">Max. Gesamtpreis: <b id="maxv"></b></label><input type="range" id="max" min="100" max="7000" step="50" value="7000"></div>
    <div style="grid-column:1/-1"><label class="chk"><input type="checkbox" id="weo"> <b>Nur Termine übers Wochenende</b> <small>(Reise geht über Samstag oder Sonntag)</small></label></div>
    <div style="grid-column:1/-1"><label class="chk"><input type="checkbox" id="near" checked> <b>Nur Abflug in meiner Nähe</b> <small>(Frankfurt, Frankfurt-Hahn, Luxemburg, Saarbrücken, Köln/Bonn, Düsseldorf, Karlsruhe/Baden-Baden)</small></label></div>
-   <div><label for="apt">Abflughafen</label><select id="apt"><option value="">Alle in meiner Nähe</option><option value="FRA">Frankfurt (FRA)</option><option value="HHN">Frankfurt-Hahn (HHN)</option><option value="LUX">Luxemburg (LUX)</option><option value="SCN">Saarbrücken (SCN)</option><option value="CGN">Köln/Bonn (CGN)</option><option value="DUS">Düsseldorf (DUS)</option><option value="FKB">Karlsruhe/Baden-Baden (FKB)</option></select></div>
    <div><label for="q">Suche</label><input type="search" id="q" placeholder="Ort, Hotel, Airline …" autocomplete="off"></div>
   </div>
   <div style="margin-top:14px"><span class="flabel">Länder</span>
