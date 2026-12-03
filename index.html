@@ -90,7 +90,7 @@ li.gh,tr.gh td{list-style:none;grid-column:1/-1;font-weight:700;font-size:15px;c
 .views button[aria-pressed=true]{background:var(--sea);color:#fff}
 .nph{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-height:90px;background:linear-gradient(135deg,#f9c6d9,#e98bb0 55%,#b8336a);color:#fff;text-align:center;padding:6px;box-sizing:border-box}.nph b{font-family:"Playfair Display",serif;font-style:italic;font-size:1.05em;line-height:1.15}.nph i{font-style:normal;font-size:.72em;opacity:.9;margin-top:2px}
 .aptbar{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:8px 14px;background:var(--card);border:1.5px solid var(--chip);border-radius:999px}.aptbar label{font-weight:700;color:var(--sea);white-space:nowrap;font-size:.92em}.aptbar select{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);padding:4px 0}
-.bell{position:absolute;top:2px;right:0;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.2);font-size:22px;cursor:pointer;color:#fff;line-height:46px;padding:0}
+.bell[hidden]{display:none}.bell{position:absolute;top:2px;right:0;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.2);font-size:22px;cursor:pointer;color:#fff;line-height:46px;padding:0}
 .bell.ring{animation:ring 1.6s ease-in-out infinite;background:#fff}
 @keyframes ring{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-16deg)}}
 .bellc{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;background:#ffd400;color:#4a1d33;font:700 12px/20px system-ui,sans-serif;padding:0 5px}
@@ -210,7 +210,7 @@ footer,.alt{border-top:2px dotted light-dark(#f0b8cb,#6b3349)}
  <div class="wrap">
   <h1>Urlaubs-Angebote <span class="bow" aria-hidden="true">🎀</span></h1>
   <div class="status" id="status" role="status"></div>
-  <button class="bell" id="bell" aria-label="Deal-Alarme öffnen" aria-haspopup="dialog">🔔<span class="bellc" id="bellc" hidden></span></button>
+  <button class="bell" id="bell" hidden aria-label="Deal-Alarme öffnen" aria-haspopup="dialog">🔔<span class="bellc" id="bellc" hidden></span></button>
  </div>
 </header>
 <div class="alp" id="alp" hidden role="dialog" aria-modal="true" aria-labelledby="alh">
@@ -3318,21 +3318,16 @@ $("pg").innerHTML=PORTALS.map(([g,it])=>`<div class="grp"><h3>${esc(g)}</h3><div
 // ---- Deal-Alarme (Glocke) ----
 let ALR=[];const ALK="alseen";
 const alSeen=()=>{try{return JSON.parse(localStorage.getItem(ALK)||"[]")}catch(e){return[]}};
-function bellUpd(){const se=alSeen();const nw=ALR.filter(a=>!se.includes(a.id));$("bellc").hidden=!nw.length;$("bellc").textContent=nw.length;$("bell").classList.toggle("ring",nw.some(a=>a.kind==="extrem"))}
+function bellUpd(){$("bell").hidden=!ALR.length;const se=alSeen();const nw=ALR.filter(a=>!se.includes(a.id));$("bellc").hidden=!nw.length;$("bellc").textContent=nw.length;$("bell").classList.toggle("ring",nw.some(a=>a.kind==="extrem"))}
 try{fetch("alerts.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{items:[]}).then(j=>{const t=new Date();t.setHours(0,0,0,0);ALR=(j.items||[]).filter(a=>!a.until||new Date(a.until+"T23:59:59")>=t);bellUpd()}).catch(()=>{})}catch(e){}
 const pd=x=>{const m=x.match(/(\d\d)\.(\d\d)\.(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
-function jkTop(){
- const L=D.filter(d=>d.y==="flug"&&(d.c==="Japan"||d.c==="Südkorea")&&d.t).map(d=>{const ds=(d.t.match(/\d\d\.\d\d\.(?:\d{4})?/g)||[]);const yr=(d.t.match(/\d{4}/g)||[]).pop();const a=ds[0]?pd(ds[0].length<7?ds[0]+yr:ds[0]):null,b=ds[1]?pd(ds[1].length<7?ds[1]+yr:ds[1]):null;return{d,a,b}})
-  .filter(x=>x.a&&x.b&&x.a.getFullYear()===2027&&x.a.getMonth()>=4&&x.a.getMonth()<=8&&(x.b-x.a)/864e5>=10&&(x.b-x.a)/864e5<=18);
- return L.sort((x,y)=>(x.d.p||x.d.g/2)-(y.d.p||y.d.g/2)).slice(0,6);
-}
 function alOpen(){
  const se=alSeen();const ex=ALR.filter(a=>a.kind==="extrem"),jp=ALR.filter(a=>a.kind==="japan");
- const item=(a,hot)=>`<a class="ali${hot?" hot":""}" href="${esc(a.url)}" target="_blank" rel="noopener">${a.price?`<span class="ap">${eur(a.price)} p. P.</span>`:""}<b>${esc(a.title)}</b>${a.text?`<small>${esc(a.text)}</small>`:""}${a.until?`<small>⏳ gilt nur bis ${esc(a.until.split("-").reverse().join("."))}</small>`:""}${se.includes(a.id)?"":"<small><b>NEU</b></small>"}</a>`;
- let h=`<div class="als">🔥 Extrem billig – nur für kurze Zeit</div>`+(ex.length?ex.map(a=>item(a,1)).join(""):`<div class="alnote">Gerade kein Extrem-Deal. Sobald einer auftaucht, klingelt die Glocke.</div>`);
- h+=`<div class="als">🇯🇵🇰🇷 Japan & Südkorea – deine Sommer-2027-Suche</div><div class="alnote">Hin- und Rückflug, Mai–September 2027, 10–18 Tage. Sehr günstige Deals bekommst du weiterhin auch per E-Mail.</div>`+jp.map(a=>item(a,0)).join("");
- const jt=jkTop();
- h+=jt.length?jt.map(({d})=>{const fl=typeof flightLink==="function"?flightLink(d,2,null,null,0):{u:d.u};return `<a class="ali" href="${esc(fl.u||d.u)}" target="_blank" rel="noopener"><span class="ap">${eur(d.p||d.g/2)} p. P.</span><b>${esc(d.h)}</b><small>${esc(d.t)} · ${esc(d.x||"")}</small></a>`}).join(""):`<div class="alnote">Aktuell kein passender Flug in der Liste.</div>`;
+ const item=a=>`<a class="ali hot" href="${esc(a.url)}" target="_blank" rel="noopener">${a.price?`<span class="ap">${eur(a.price)} p. P.</span>`:""}<b>${esc(a.title)}</b>${a.text?`<small>${esc(a.text)}</small>`:""}${a.until?`<small>⏳ gilt nur bis ${esc(a.until.split("-").reverse().join("."))}</small>`:""}${se.includes(a.id)?"":"<small><b>NEU</b></small>"}</a>`;
+ let h="";
+ if(ex.length)h+=`<div class="als">🔥 Extrem billig – nur für kurze Zeit</div>`+ex.map(item).join("");
+ if(jp.length)h+=`<div class="als">🇯🇵🇰🇷 Japan & Südkorea – Top-Deal</div>`+jp.map(item).join("");
+ if(!h)h=`<div class="alnote">Gerade kein Extrem-Deal.</div>`;
  $("alist").innerHTML=h;$("alp").hidden=false;
  try{localStorage.setItem(ALK,JSON.stringify([...new Set([...se,...ALR.map(a=>a.id)])]))}catch(e){};bellUpd();
 }
