@@ -2,13 +2,14 @@
 """Sammelt automatisch Angebote fuer die Urlaubs-Seite.
 Lidl Reisen (Hotels + Pauschalreisen, gerendert mit Playwright) und fluege.de (Flugkatalog).
 Ausgabe: JSON-Liste im DEALS-Format nach argv[1] (Standard /tmp/auto.json)."""
-import sys,subprocess,json,re,html,datetime,collections,asyncio,urllib.request,unicodedata
+import sys,os,subprocess,json,re,html,datetime,collections,asyncio,urllib.request,unicodedata
 from concurrent.futures import ThreadPoolExecutor
 for m in ["airportsdata","babel"]:
     try: __import__(m)
     except ImportError: subprocess.run([sys.executable,"-m","pip","install","-q","--break-system-packages",m])
 import airportsdata
 from babel import Locale
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/auto.json"
 TODAY=datetime.date.today();V=TODAY.strftime("%d.%m.%Y")
 NEAR={"FRA","HHN","LUX","SCN","CGN","DUS","FKB"}
@@ -135,4 +136,18 @@ if __name__=="__main__":
     except Exception as e: print("Lidl Hotels fehlgeschlagen",e,file=sys.stderr)
     try: D+=lidl("pauschal",PAUSCH_SLUGS,10)
     except Exception as e: print("Lidl Pauschal fehlgeschlagen",e,file=sys.stderr)
+    try:
+        import urlaubstracker as UT,re as _re
+        links=set()
+        for cat in ["kurztrip","lastminute"]:
+            for p in range(1,16):
+                u=f"https://www.urlaubstracker.de/reisen/{cat}/"+("" if p==1 else f"page/{p}/")
+                s=UT.get(u)
+                if not s: break
+                new={l for l in _re.findall(r'href="(https://www\.urlaubstracker\.de/[a-z0-9-]+/)"',s) if not UT.SKIP.search(l)}
+                if not new-links and p>1: break
+                links|=new
+        with ThreadPoolExecutor(6) as ex: R=list(ex.map(UT.parse,sorted(links)))
+        ut=[d for r in R for d in r];print("urlaubstracker",len(ut),file=sys.stderr);D+=ut
+    except Exception as e: print("Urlaubstracker fehlgeschlagen",e,file=sys.stderr)
     json.dump(D,open(OUT,"w"),ensure_ascii=False);print("gesamt",len(D))
