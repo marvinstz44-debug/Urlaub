@@ -42,8 +42,8 @@ async def render(urls,par=4):
                 await pg.close()
         await asyncio.gather(*[one(u) for u in urls]);await b.close()
     return res
-LOC_H=re.compile(r'^(?P<pre>.*?)\s+(?:\d{1,3}%\s+)?(?P<l1>[A-ZÄÖÜ][^\d]{1,40}?) - (?P<l2>[^\d]{1,70}?) - (?P<city>[^\d]+?)\s+(?P<a>\d\d\.\d\d\.\d{4})\s*-\s*(?P<b>\d\d\.\d\d\.\d{4})\s+(?P<room>.+?)\s+p\.P\.\s*ab\s*(?P<p>[\d.]+)\.-\s*(?P<pers>\d+)\s*Pers\.\s*/\s*(?P<n>\d+)\s*N(?:acht|ächte)')
-LOC_P=re.compile(r'^(?P<pre>.*?)\s+(?:\d{1,3}%\s+)?(?P<l1>[A-ZÄÖÜ][^\d]{1,40}?) - (?P<l2>[^\d]{1,70}?) - (?P<city>[^\d]+?)\s+(?:(?P<desc>.*?)\s+)?(?P<a>\d\d\.\d\d\.\d{4})\s*-\s*(?P<b>\d\d\.\d\d\.\d{4})\s+(?P<room>.+?)\s+p\.P\.\s*ab\s*(?P<p>[\d.]+)\.-\s*(?P<pers>\d+)\s*Pers\.\s*/\s*(?P<n>\d+)\s*N(?:acht|ächte)')
+LOC_H=re.compile(r'^(?P<pre>.*?)\s+(?:\d{1,3}%\s+)?(?P<l1>[A-ZÄÖÜ][^\d]{1,40}?) - (?P<l2>[^\d]{1,70}?) - (?P<city>[^\d]+?)\s+(?P<a>\d\d\.\d\d\.\d{4})\s*-\s*(?P<b>\d\d\.\d\d\.\d{4})(?:\s*\(\d+\s*Tage?\))?\s+(?P<room>.+?)\s+p\.P\.\s*ab\s*(?P<p>[\d.]+)\.-\s*(?P<pers>\d+)\s*(?:Pers\.\s*/\s*(?P<n>\d+)\s*N(?:acht|ächte)|Personen)')
+LOC_P=re.compile(r'^(?P<pre>.*?)\s+(?:\d{1,3}%\s+)?(?P<l1>[A-ZÄÖÜ][^\d]{1,40}?) - (?P<l2>[^\d]{1,70}?) - (?P<city>[^\d]+?)\s+(?:(?P<desc>.*?)\s+)?(?P<a>\d\d\.\d\d\.\d{4})\s*-\s*(?P<b>\d\d\.\d\d\.\d{4})(?:\s*\(\d+\s*Tage?\))?\s+(?P<room>.+?)\s+p\.P\.\s*ab\s*(?P<p>[\d.]+)\.-\s*(?P<pers>\d+)\s*(?:Pers\.\s*/\s*(?P<n>\d+)\s*N(?:acht|ächte)|Personen)')
 def lidl(kind,slugs,per_country):
     urls=[f"https://www.lidl-reisen.de/{'hotel' if kind=='hotel' else 'pauschalreisen'}/{s}" for s in slugs]
     R=asyncio.run(render(urls));out=[]
@@ -64,7 +64,7 @@ def lidl(kind,slugs,per_country):
             if "!" in city or len(city)>40: continue
             if kind=="hotel" and (" - " in pre or not pre): continue
             if len(pre)>90: pre=pre[:88]+"…"
-            n=int(m.group("n"));p=int(m.group("p").replace(".",""));room=m.group("room")
+            n=int(m.group("n")) if m.group("n") else (dd(m.group("b"))-a).days;p=int(m.group("p").replace(".",""));room=m.group("room")
             if kind=="hotel":
                 d=dict(y="hotel",c=c,s="Lidl Reisen",h=q(pre),z=f"{q(city)}, {c}",t=f'{m.group("a")}–{m.group("b")}',d=f"{n} Nacht" if n==1 else f"{n} Nächte",b=board(room),x=q("nur Hotel, ohne Flug · "+re.sub(r'\s+(Frühstück|Halbpension|Vollpension|All-?\s?Inclusive|Ohne Verpflegung).*','',room).strip())[:90],p=p,u=it["u"],v=V,_r=p/n)
             else:
