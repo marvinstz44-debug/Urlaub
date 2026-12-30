@@ -1,4 +1,25 @@
 {
  "updated": "30.12.2026",
- "items": []
+ "items": [
+  {
+   "id": "urlaubspiraten-club-st-george",
+   "kind": "extrem",
+   "title": "Zypern: 1 Woche Paphos mit Flug ab Köln/Bonn für 160 €",
+   "text": "Club St. George (3★), Paphos: 7 Nächte Hotel (105 € p. P.) + Flug Köln/Bonn (CGN)–Paphos ca. 55 €, z. B. 23.01.–30.01.2027. Getrennt gebucht (trivago + Skyscanner), Frühstück gegen Aufpreis. Buchungsende nicht genannt – Preise können sich schnell ändern.",
+   "price": "ab 160 € p. P.",
+   "url": "https://www.urlaubspiraten.de/pauschalreisen/club-st-george",
+   "until": "2027-01-01",
+   "added": "2026-12-30"
+  },
+  {
+   "id": "urlaubspiraten-h10-marina-barcelona",
+   "kind": "extrem",
+   "title": "Barcelona: H10 Marina 4★ zum halben Preis (Flash Sale)",
+   "text": "Nur Hotel: H10 Marina Barcelona (4★) inkl. Frühstück und Spa-Zugang ab 60 € p. P./Nacht, laut Quelle rund die Hälfte des üblichen Preises. Reisen Jan.–Aug. 2027, über Voyage Privé (kostenloses Konto nötig). Buchbar bis 04.01.2027.",
+   "price": "ab 60 € p. P./Nacht",
+   "url": "https://www.urlaubspiraten.de/pauschalreisen/h10-marina-barcelona",
+   "until": "2027-01-04",
+   "added": "2026-12-30"
+  }
+ ]
 }
